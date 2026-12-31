@@ -15,20 +15,21 @@ export default {
 
 function card(p, others) {
   const fields = [
-    { label: "Gene", value: p.gene },
-    { label: "Organism", value: p.organism },
-    { label: "Length", value: p.length && `${p.length} aa` },
-    { label: "EC", value: p.ec.join(", ") },
-    { label: "Reaction", value: p.reactions.slice(0, 3).join("\n") },
-    { label: "Function", value: shorten(p.function, 700) },
+    { icon: "🧬", label: "Gene", value: p.gene, style: "code" },
+    { icon: "🧍", label: "Organism", value: p.organism },
+    { icon: "📏", label: "Length", value: p.length && `${p.length} aa` },
+    { icon: "🔢", label: "EC", value: p.ec.join(", "), style: "code" },
+    { icon: "⚗️", label: "Reactions", value: p.reactions.slice(0, 3).map((r) => `• ${r}`).join("\n\n"), style: "block" },
+    { icon: "📖", label: "Function", value: shorten(p.function, 1500), style: "fold" },
   ].filter((f) => f.value);
 
   return {
     title: p.name,
+    icon: p.ec.length ? "⚙️" : "🔬",
     fields,
     source: { name: `UniProt ${p.accession}`, url: p.url },
     buttons: others.map((o) => ({
-      label: `${o.gene || o.accession}: ${o.name}`.slice(0, 60),
+      label: shorten(`${o.gene || o.accession} · ${o.name}`, 40),
       feature: "protein",
       data: o.accession,
     })),

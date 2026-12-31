@@ -40,10 +40,10 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export function render(reply) {
   const parts = [];
-  if (reply.title) parts.push(`<b>${esc(reply.title)}</b>`);
+  if (reply.title) parts.push(`${reply.icon ? reply.icon + " " : ""}<b>${esc(reply.title)}</b>`);
   if (reply.text) parts.push(esc(reply.text));
-  for (const f of reply.fields ?? []) parts.push(`<b>${esc(f.label)}:</b> ${esc(f.value)}`);
-  if (reply.source) parts.push(`Source: <a href="${esc(reply.source.url)}">${esc(reply.source.name)}</a>`);
+  for (const f of reply.fields ?? []) parts.push(field(f));
+  if (reply.source) parts.push(`🔗 <a href="${esc(reply.source.url)}">${esc(reply.source.name)}</a>`);
 
   const out = {
     text: parts.join("\n\n"),
@@ -56,4 +56,12 @@ export function render(reply) {
     };
   }
   return out;
+}
+
+function field({ icon, label, value, style }) {
+  const head = `${icon ? icon + " " : ""}<b>${esc(label)}</b>`;
+  if (style === "code") return `${head}: <code>${esc(value)}</code>`;
+  if (style === "block") return `${head}\n<blockquote>${esc(value)}</blockquote>`;
+  if (style === "fold") return `${head}\n<blockquote expandable>${esc(value)}</blockquote>`;
+  return `${head}: ${esc(value)}`;
 }

@@ -40,3 +40,16 @@ src/
 - Chained buttons, inline mode, saved items, quiz
 - Cache
 - Channel: daily item and PDB-101 Molecule of the Month
+
+## Design and polish
+- [x] Icons, grouped fields, collapsible function text, no PubMed clutter
+- [ ] Bot picture, description, about text and command menu (BotFather)
+- [ ] Structure images on cards
+- [ ] Mini App design: search, tabs, rotatable 3D structure, light and dark themes
+
+## Details to keep
+- Protein card later: cofactors, subcellular location, disease links, sequence
+- Change-organism button (default stays human)
+- Educational tool, not medical diagnosis
+- Show partial results if one source fails
+- Same core usable by Telegram, web and phone app

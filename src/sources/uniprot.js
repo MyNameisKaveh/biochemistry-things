@@ -4,7 +4,7 @@ const HUMAN = "organism_id:9606 AND reviewed:true";
 
 export async function search(input) {
   const term = input.replace(/[^\p{L}\p{N} .,'()-]/gu, " ").trim().slice(0, 80);
-  if (!term) return [];
+  if (term.length < 2) return [];
 
   // 1) exact gene name, 2) protein name
   if (/^[A-Za-z0-9-]+$/.test(term)) {
@@ -43,7 +43,12 @@ function normalize(e) {
     length: e.sequence?.length,
     ec: (main?.ecNumbers ?? []).map((n) => n.value),
     reactions: comments("CATALYTIC ACTIVITY").map((c) => c.reaction?.name).filter(Boolean),
-    function: comments("FUNCTION").flatMap((c) => c.texts ?? []).map((t) => t.value).join(" "),
+    function: comments("FUNCTION").flatMap((c) => c.texts ?? []).map((t) => clean(t.value)).join(" "),
     url: `https://www.uniprot.org/uniprotkb/${e.primaryAccession}`,
   };
+}
+
+// Removes literature references such as "(PubMed:123, PubMed:456)".
+function clean(text) {
+  return text.replace(/\s*\((?=[^()]*PubMed:)[^()]*\)/g, "");
 }
