@@ -1,0 +1,49 @@
+const BASE = "https://rest.uniprot.org/uniprotkb";
+const FIELDS = "accession,protein_name,gene_primary,organism_name,length,cc_function,ec,cc_catalytic_activity";
+const HUMAN = "organism_id:9606 AND reviewed:true";
+
+export async function search(input) {
+  const term = input.replace(/[^\p{L}\p{N} .,'()-]/gu, " ").trim().slice(0, 80);
+  if (!term) return [];
+
+  // 1) exact gene name, 2) protein name
+  if (/^[A-Za-z0-9-]+$/.test(term)) {
+    const byGene = await query(`gene_exact:${term} AND ${HUMAN}`);
+    if (byGene.length) return byGene;
+  }
+  const byName = await query(`protein_name:"${term}" AND ${HUMAN}`);
+  const exact = (p) => (p.name.toLowerCase() === term.toLowerCase() ? 0 : 1);
+  return byName.sort((a, b) => exact(a) - exact(b));
+}
+
+export async function get(accession) {
+  if (!/^[A-Z0-9]{6,10}$/.test(accession)) return null;
+  const res = await fetch(`${BASE}/${accession}.json?fields=${FIELDS}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`UniProt ${res.status}`);
+  return normalize(await res.json());
+}
+
+async function query(q) {
+  const params = new URLSearchParams({ query: q, fields: FIELDS, size: "5", format: "json" });
+  const res = await fetch(`${BASE}/search?${params}`);
+  if (!res.ok) throw new Error(`UniProt ${res.status}`);
+  return (await res.json()).results.map(normalize);
+}
+
+function normalize(e) {
+  const desc = e.proteinDescription ?? {};
+  const main = desc.recommendedName ?? desc.submissionNames?.[0];
+  const comments = (type) => (e.comments ?? []).filter((c) => c.commentType === type);
+  return {
+    accession: e.primaryAccession,
+    name: main?.fullName?.value ?? e.primaryAccession,
+    gene: e.genes?.[0]?.geneName?.value,
+    organism: e.organism?.scientificName,
+    length: e.sequence?.length,
+    ec: (main?.ecNumbers ?? []).map((n) => n.value),
+    reactions: comments("CATALYTIC ACTIVITY").map((c) => c.reaction?.name).filter(Boolean),
+    function: comments("FUNCTION").flatMap((c) => c.texts ?? []).map((t) => t.value).join(" "),
+    url: `https://www.uniprot.org/uniprotkb/${e.primaryAccession}`,
+  };
+}

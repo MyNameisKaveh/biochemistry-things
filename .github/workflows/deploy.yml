@@ -1,0 +1,50 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack bundle.zip if uploaded
+        run: |
+          [ -f bundle.zip ] || exit 0
+          unzip -o bundle.zip -x '.github/*' && rm bundle.zip
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack bundle"
+          git push
+
+      - name: Publish to Cloudflare
+        id: cf
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          secrets: |
+            TELEGRAM_BOT_TOKEN
+            WEBHOOK_SECRET
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+
+      - name: Connect Telegram webhook
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          URL: ${{ steps.cf.outputs.deployment-url }}
+        run: |
+          test -n "$URL" || { echo "Worker URL not found"; exit 1; }
+          curl --fail-with-body -sS "https://api.telegram.org/bot$TOKEN/setWebhook" \
+            --data-urlencode "url=$URL/webhook" \
+            --data-urlencode "secret_token=$SECRET"
