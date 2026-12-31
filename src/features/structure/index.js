@@ -19,7 +19,7 @@ export default {
     return {
       title: `PDB ${s.id}`,
       icon: "🧊",
-      image: `https://cdn.rcsb.org/images/structures/${s.id.toLowerCase()}_assembly-1.jpeg`,
+      image: `https://www.ebi.ac.uk/pdbe/static/entry/${s.id.toLowerCase()}_deposited_chain_front_image-800x800.png`,
       fields: [
         { icon: "🔬", label: "Method", value: s.method },
         { icon: "🎯", label: "Resolution", value: s.resolution !== "-" && s.resolution },
