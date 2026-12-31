@@ -28,7 +28,10 @@ export default String.raw`<!doctype html>
   .list { display: flex; flex-wrap: wrap; gap: 6px; }
   .list button { background: var(--bg); color: var(--fg); font-size: 13px; padding: 8px 10px; }
   a { color: var(--accent); }
-  img { display: block; width: 100%; background: #fff; border-radius: 16px; margin-top: 12px; }
+  .zoom { overflow: hidden; background: #fff; border-radius: 16px; margin-top: 12px; user-select: none; }
+  .zoom img { display: block; width: 100%; transform-origin: 0 0; -webkit-user-drag: none; }
+  .tools { display: flex; gap: 8px; margin-top: 8px; }
+  .tools button { flex: 1; background: var(--card); color: var(--fg); }
   [hidden] { display: none; }
 </style>
 </head>
@@ -67,11 +70,7 @@ export default String.raw`<!doctype html>
   function render(reply) {
     out.replaceChildren();
     if (reply.model) viewer(reply.model);
-    else if (reply.image && reply.image.indexOf("https://") === 0) {
-      var link = el("a"); link.href = reply.image; link.target = "_blank"; link.rel = "noopener";
-      var img = el("img"); img.src = reply.image; img.alt = reply.title || ""; img.onerror = function () { link.remove(); };
-      link.append(img); out.append(link);
-    }
+    else if (reply.image && reply.image.indexOf("https://") === 0) zoomable(reply.image, reply.title);
     var card = el("div", "", "card");
     if (reply.title) card.append(el("h1", (reply.icon ? reply.icon + " " : "") + reply.title));
     if (reply.text) card.append(el("div", reply.text, "value"));
@@ -101,6 +100,60 @@ export default String.raw`<!doctype html>
       out.append(d);
     });
     window.scrollTo(0, 0);
+  }
+  // Picture with pinch zoom, drag to move and double tap to reset.
+  function zoomable(src, alt) {
+    var box = el("div", "", "zoom"), img = el("img"), tools = el("div", "", "tools");
+    img.src = src; img.alt = alt || ""; img.draggable = false;
+    var scale = 1, x = 0, y = 0, points = new Map(), lastTap = 0;
+    function apply() {
+      scale = Math.min(8, Math.max(1, scale));
+      var maxX = box.clientWidth * (scale - 1), maxY = box.clientHeight * (scale - 1);
+      x = Math.min(0, Math.max(-maxX, x)); y = Math.min(0, Math.max(-maxY, y));
+      img.style.transform = "translate(" + x + "px," + y + "px) scale(" + scale + ")";
+      // While zoomed the finger moves the picture; otherwise it scrolls the page.
+      box.style.touchAction = scale > 1 ? "none" : "pan-y";
+    }
+    function zoomAt(factor, cx, cy) {
+      var next = Math.min(8, Math.max(1, scale * factor)), k = next / scale;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; scale = next; apply();
+    }
+    function gesture() {
+      var list = Array.from(points.values()), a = list[0], b = list[1] || list[0];
+      var r = box.getBoundingClientRect();
+      return { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top, d: Math.hypot(a.x - b.x, a.y - b.y) };
+    }
+    box.addEventListener("pointerdown", function (e) {
+      points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      box.setPointerCapture(e.pointerId);
+      if (points.size === 1) {
+        if (Date.now() - lastTap < 300) { scale = scale > 1 ? 1 : 3; var g = gesture(); x = -g.x * (scale - 1); y = -g.y * (scale - 1); apply(); }
+        lastTap = Date.now();
+      }
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (!points.has(e.pointerId)) return;
+      var before = gesture();
+      points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      var after = gesture();
+      x += after.x - before.x; y += after.y - before.y;
+      if (points.size > 1 && before.d) zoomAt(after.d / before.d, after.x, after.y); else apply();
+    });
+    function lift(e) { points.delete(e.pointerId); }
+    box.addEventListener("pointerup", lift);
+    box.addEventListener("pointercancel", lift);
+    // Keep the browser from scrolling or zooming the page during a two-finger pinch.
+    box.addEventListener("touchmove", function (e) { if (e.touches.length > 1 || scale > 1) e.preventDefault(); }, { passive: false });
+    img.onerror = function () { box.remove(); tools.remove(); };
+
+    function tool(label, action) { var b = el("button", label); b.type = "button"; b.onclick = action; tools.append(b); }
+    tool("➖", function () { zoomAt(1 / 1.5, box.clientWidth / 2, box.clientHeight / 2); });
+    tool("➕", function () { zoomAt(1.5, box.clientWidth / 2, box.clientHeight / 2); });
+    tool("⛶ Full size", function () {
+      if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) Telegram.WebApp.openLink(src);
+      else window.open(src, "_blank", "noopener");
+    });
+    box.append(img); out.append(box, tools); apply();
   }
   function viewer(id) {
     var box = el("div"); box.id = "viewer";
