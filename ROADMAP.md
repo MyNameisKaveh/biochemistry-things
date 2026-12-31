@@ -31,7 +31,7 @@ src/
 ## Build order
 1. Protein and enzyme (UniProt)
 2. Gene (NCBI Gene): button on protein cards (done)
-3. Pathway (Reactome), structure image (PDB)
+3. Structure image from PDB (done), pathway (Reactome) next
 4. Mini App
 
 ## Later ideas

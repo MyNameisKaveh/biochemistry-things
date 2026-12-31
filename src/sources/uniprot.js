@@ -53,3 +53,21 @@ function normalize(e) {
 function clean(text) {
   return text.replace(/\s*\((?=[^()]*PubMed:)[^()]*\)/g, "");
 }
+
+// Experimental PDB structures of one protein, best first (most residues, then resolution).
+// Fetched only on demand: some proteins have hundreds of entries.
+export async function structures(accession) {
+  if (!/^[A-Z0-9]{6,10}$/.test(accession)) return [];
+  const res = await fetch(`${BASE}/${accession}.json?fields=xref_pdb`);
+  if (!res.ok) throw new Error(`UniProt ${res.status}`);
+  const refs = (await res.json()).uniProtKBCrossReferences ?? [];
+  return refs
+    .filter((x) => x.database === "PDB")
+    .map((x) => {
+      const prop = (key) => x.properties?.find((p) => p.key === key)?.value ?? "";
+      const chains = prop("Chains");
+      const covered = Math.max(0, ...[...chains.matchAll(/(\d+)-(\d+)/g)].map((m) => m[2] - m[1] + 1));
+      return { id: x.id, method: prop("Method"), resolution: prop("Resolution"), chains, covered };
+    })
+    .sort((a, b) => b.covered - a.covered || (parseFloat(a.resolution) || 99) - (parseFloat(b.resolution) || 99));
+}

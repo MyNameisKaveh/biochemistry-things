@@ -6,6 +6,7 @@ export function createTelegram(token, app) {
       body: JSON.stringify(body),
     });
     if (!res.ok) console.error(method, res.status, await res.text());
+    return res.ok;
   };
 
   async function handleUpdate(update) {
@@ -30,7 +31,16 @@ export function createTelegram(token, app) {
       console.error(err);
       reply = { text: "The data source did not answer. Please try again." };
     }
-    await api("sendMessage", { chat_id: message.chat.id, ...render(reply) });
+    await send(message.chat.id, reply);
+  }
+
+  async function send(chat_id, reply) {
+    const { text, link_preview_options, ...rest } = render(reply);
+    // Photo captions are limited to 1024 characters; fall back to text if the photo fails.
+    if (reply.image && text.length <= 1024) {
+      if (await api("sendPhoto", { chat_id, photo: reply.image, caption: text, ...rest })) return;
+    }
+    await api("sendMessage", { chat_id, text, link_preview_options, ...rest });
   }
 
   return { handleUpdate };

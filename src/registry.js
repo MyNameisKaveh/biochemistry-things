@@ -2,10 +2,11 @@
 import help from "./features/help.js";
 import protein from "./features/protein/index.js";
 import gene from "./features/gene/index.js";
+import structure from "./features/structure/index.js";
 import * as ncbi from "./sources/ncbi.js";
 import * as uniprot from "./sources/uniprot.js";
 
-export const features = [help, protein, gene];
+export const features = [help, protein, gene, structure];
 export const services = {
   sources: { uniprot, ncbi },
   // Buttons that other features add to a card of the given kind.
