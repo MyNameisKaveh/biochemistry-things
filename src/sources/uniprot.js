@@ -54,7 +54,8 @@ function clean(text) {
   return text.replace(/\s*\((?=[^()]*PubMed:)[^()]*\)/g, "");
 }
 
-// Experimental PDB structures of one protein, best first (most residues, then resolution).
+// Experimental PDB structures of one protein, X-ray first, then NMR, then EM;
+// within a method: most residues, fewest copies, best resolution.
 // Fetched only on demand: some proteins have hundreds of entries.
 export async function structures(accession) {
   if (!/^[A-Z0-9]{6,10}$/.test(accession)) return [];
@@ -67,7 +68,19 @@ export async function structures(accession) {
       const prop = (key) => x.properties?.find((p) => p.key === key)?.value ?? "";
       const chains = prop("Chains");
       const covered = Math.max(0, ...[...chains.matchAll(/(\d+)-(\d+)/g)].map((m) => m[2] - m[1] + 1));
-      return { id: x.id, method: prop("Method"), resolution: prop("Resolution"), chains, covered };
+      const copies = chains.split("=")[0].split("/").length;
+      return { id: x.id, method: prop("Method"), resolution: prop("Resolution"), chains, covered, copies };
     })
-    .sort((a, b) => b.covered - a.covered || (parseFloat(a.resolution) || 99) - (parseFloat(b.resolution) || 99));
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        b.covered - a.covered ||
+        a.copies - b.copies ||
+        (parseFloat(a.resolution) || 99) - (parseFloat(b.resolution) || 99),
+    );
+}
+
+function rank(s) {
+  const order = ["X-ray", "NMR", "EM"].indexOf(s.method);
+  return order < 0 ? 3 : order;
 }

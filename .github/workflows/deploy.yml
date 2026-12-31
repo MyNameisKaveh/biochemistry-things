@@ -48,3 +48,12 @@ jobs:
           curl --fail-with-body -sS "https://api.telegram.org/bot$TOKEN/setWebhook" \
             --data-urlencode "url=$URL/webhook" \
             --data-urlencode "secret_token=$SECRET"
+
+      - name: Add the "Open app" menu button
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          URL: ${{ steps.cf.outputs.deployment-url }}
+        run: |
+          curl --fail-with-body -sS "https://api.telegram.org/bot$TOKEN/setChatMenuButton" \
+            -H "content-type: application/json" \
+            -d "{\"menu_button\":{\"type\":\"web_app\",\"text\":\"Open app\",\"web_app\":{\"url\":\"$URL/app\"}}}"

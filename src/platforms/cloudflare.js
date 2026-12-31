@@ -1,13 +1,17 @@
 // The only file that depends on Cloudflare.
 import { createApp } from "../core/app.js";
+import { createWeb } from "../interfaces/web.js";
 import { createTelegram } from "../interfaces/telegram.js";
 import { features, services } from "../registry.js";
 
 const app = createApp(features, services);
+const web = createWeb(app);
 
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
+    const page = await web.handle(request);
+    if (page) return page;
     if (request.method !== "POST" || pathname !== "/webhook") {
       return new Response("Biochemistry Things is running");
     }
