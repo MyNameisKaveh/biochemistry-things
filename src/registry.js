@@ -3,13 +3,15 @@ import help from "./features/help.js";
 import protein from "./features/protein/index.js";
 import gene from "./features/gene/index.js";
 import structure from "./features/structure/index.js";
+import pathway from "./features/pathway/index.js";
+import * as reactome from "./sources/reactome.js";
 import * as ncbi from "./sources/ncbi.js";
 import * as pdbe from "./sources/pdbe.js";
 import * as uniprot from "./sources/uniprot.js";
 
-export const features = [help, protein, gene, structure];
+export const features = [help, protein, gene, structure, pathway];
 export const services = {
-  sources: { uniprot, ncbi, pdbe },
+  sources: { uniprot, ncbi, pdbe, reactome },
   // Buttons that other features add to a card of the given kind.
   links: (kind, record) => features.flatMap((f) => f.links?.[kind]?.(record) ?? []),
 };

@@ -31,7 +31,7 @@ src/
 ## Build order
 1. Protein and enzyme (UniProt)
 2. Gene (NCBI Gene): button on protein cards (done)
-3. Structure image from PDB (done), pathway (Reactome) next
+3. Structure image from PDB (done), pathway (Reactome) done
 4. Mini App: first version at /app (search, cards, rotatable structures, grouped list)
 
 ## Later ideas
@@ -53,3 +53,5 @@ src/
 - Educational tool, not medical diagnosis
 - Show partial results if one source fails
 - Same core usable by Telegram, web and phone app
+- Structure groups: alone vs with other molecules (from PDB entry contents)
+- Later: make the web app nicer and user friendly while keeping it light

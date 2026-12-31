@@ -28,6 +28,7 @@ export default String.raw`<!doctype html>
   .list { display: flex; flex-wrap: wrap; gap: 6px; }
   .list button { background: var(--bg); color: var(--fg); font-size: 13px; padding: 8px 10px; }
   a { color: var(--accent); }
+  img { display: block; width: 100%; background: #fff; border-radius: 16px; margin-top: 12px; }
   [hidden] { display: none; }
 </style>
 </head>
@@ -66,6 +67,11 @@ export default String.raw`<!doctype html>
   function render(reply) {
     out.replaceChildren();
     if (reply.model) viewer(reply.model);
+    else if (reply.image && reply.image.indexOf("https://") === 0) {
+      var link = el("a"); link.href = reply.image; link.target = "_blank"; link.rel = "noopener";
+      var img = el("img"); img.src = reply.image; img.alt = reply.title || ""; img.onerror = function () { link.remove(); };
+      link.append(img); out.append(link);
+    }
     var card = el("div", "", "card");
     if (reply.title) card.append(el("h1", (reply.icon ? reply.icon + " " : "") + reply.title));
     if (reply.text) card.append(el("div", reply.text, "value"));
