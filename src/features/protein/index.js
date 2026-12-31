@@ -1,19 +1,19 @@
 export default {
   id: "protein",
 
-  async onText(text, { sources }) {
+  async onText(text, { sources, links }) {
     const results = await sources.uniprot.search(text);
     if (!results.length) return null;
-    return card(results[0], results.slice(1));
+    return card(results[0], results.slice(1), links);
   },
 
-  async onAction(accession, { sources }) {
+  async onAction(accession, { sources, links }) {
     const protein = await sources.uniprot.get(accession);
-    return protein ? card(protein, []) : null;
+    return protein ? card(protein, [], links) : null;
   },
 };
 
-function card(p, others) {
+function card(p, others, links) {
   const fields = [
     { icon: "🧬", label: "Gene", value: p.gene, style: "code" },
     { icon: "🧍", label: "Organism", value: p.organism },
@@ -28,11 +28,11 @@ function card(p, others) {
     icon: p.ec.length ? "⚙️" : "🔬",
     fields,
     source: { name: `UniProt ${p.accession}`, url: p.url },
-    buttons: others.map((o) => ({
+    buttons: [...links("protein", p), ...others.map((o) => ({
       label: shorten(`${o.gene || o.accession} · ${o.name}`, 40),
       feature: "protein",
       data: o.accession,
-    })),
+    }))],
   };
 }
 

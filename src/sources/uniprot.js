@@ -1,5 +1,5 @@
 const BASE = "https://rest.uniprot.org/uniprotkb";
-const FIELDS = "accession,protein_name,gene_primary,organism_name,length,cc_function,ec,cc_catalytic_activity";
+const FIELDS = "accession,protein_name,gene_primary,organism_name,length,cc_function,ec,cc_catalytic_activity,xref_geneid";
 const HUMAN = "organism_id:9606 AND reviewed:true";
 
 export async function search(input) {
@@ -44,6 +44,7 @@ function normalize(e) {
     ec: (main?.ecNumbers ?? []).map((n) => n.value),
     reactions: comments("CATALYTIC ACTIVITY").map((c) => c.reaction?.name).filter(Boolean),
     function: comments("FUNCTION").flatMap((c) => c.texts ?? []).map((t) => clean(t.value)).join(" "),
+    geneId: (e.uniProtKBCrossReferences ?? []).find((x) => x.database === "GeneID")?.id,
     url: `https://www.uniprot.org/uniprotkb/${e.primaryAccession}`,
   };
 }
