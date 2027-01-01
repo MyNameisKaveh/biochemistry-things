@@ -1,10 +1,10 @@
-// Publishes a reply to a Telegram channel. Buttons become a link that opens the bot.
+// Publishes a reply to a Telegram channel. Buttons become a link that opens the Mini App.
 import { render } from "./telegram.js";
 
 export async function publish({ token, chat, bot }, reply) {
   const { text, parse_mode, link_preview_options } = render(reply);
   const reply_markup = reply.open && {
-    inline_keyboard: [[{ text: "Open in the bot", url: `https://t.me/${bot}?start=${reply.open.feature}_${reply.open.data}` }]],
+    inline_keyboard: [[{ text: "Open in the app", url: `https://t.me/${bot}?startapp=${reply.open.feature}_${reply.open.data}` }]],
   };
   const send = async (method, body) => {
     const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
