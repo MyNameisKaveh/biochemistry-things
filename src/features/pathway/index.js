@@ -29,7 +29,8 @@ function list(pathways, accession, page) {
   if (start + PAGE < pathways.length) {
     buttons.push({ label: "➡️ More pathways", feature: "pathway", data: `${accession}.${page + 1}` });
   }
-  return { title: "Pathways", crumb: "Pathways", icon: "🗺", text: `${pathways.length} found. Choose one.`, buttons: [...buttons, back] };
+  const source = { name: "Reactome", url: `https://reactome.org/content/query?q=${accession}&species=Homo+sapiens` };
+  return { title: "Pathways", crumb: "Pathways", icon: "🗺", text: `${pathways.length} found. Choose one.`, source, buttons: [...buttons, back] };
 }
 
 function show(p, accession) {
