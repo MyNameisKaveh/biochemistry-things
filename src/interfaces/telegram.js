@@ -9,7 +9,34 @@ export function createTelegram(token, app) {
     return res.ok;
   };
 
+  // "@bot name" typed in any chat: offer the matching card as a message.
+  async function inline({ id, query }) {
+    const results = [];
+    const text = query.trim();
+    if (text.length >= 2 && !text.startsWith("/")) {
+      try {
+        const reply = await app.handle({ type: "text", text });
+        // Only real records (with a source), not help or suggestion messages.
+        if (reply.source) {
+          const { buttons, ...card } = reply;
+          const { text: body, parse_mode, link_preview_options } = render(card);
+          results.push({
+            type: "article",
+            id: "1",
+            title: reply.title,
+            description: (reply.fields ?? []).slice(0, 3).map((f) => f.value).join(" · ").slice(0, 100),
+            input_message_content: { message_text: body, parse_mode, link_preview_options },
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    await api("answerInlineQuery", { inline_query_id: id, results, cache_time: results.length ? 3600 : 10 });
+  }
+
   async function handleUpdate(update) {
+    if (update.inline_query) return inline(update.inline_query);
     const callback = update.callback_query;
     const message = callback?.message ?? update.message;
     if (!message) return;
