@@ -312,7 +312,13 @@ export default String.raw`<!doctype html>
     if (q) { document.getElementById("q").blur(); load("q=" + encodeURIComponent(q), { typed: q }); }
   };
   back.onclick = function () { goTo(history_.length - 2); };
-  load("q=");
+  // A link such as t.me/bot?startapp=protein_P19367 opens that record directly.
+  var start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get("tgWebAppStartParam");
+  var linked_to = /^([a-z]+)_([A-Za-z0-9.-]+)$/.exec(start || "");
+  if (linked_to) {
+    history_ = [{ query: "q=", label: "Home", typed: "" }];
+    load("feature=" + linked_to[1] + "&data=" + encodeURIComponent(linked_to[2]));
+  } else load("q=");
 </script>
 </body>
 </html>`;
