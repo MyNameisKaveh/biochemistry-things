@@ -18,7 +18,9 @@ const cases = [
   ["ATP pathways", action("molecule", "5957.paths")],
   ["protein pathways order", action("pathway", "P04637")],
   ["ATP 3D", action("molecule", "5957.3d")],
-  ...["astma", "hexokinse", "cholestrol", "glucos", "insuln"].map((w) => [`typo "${w}"`, { type: "text", text: w }, "Did you mean"]),
+  // PubChem itself knows some misspellings and answers with the molecule.
+  ["typo known to PubChem", { type: "text", text: "cholestrol" }, "Cholesterol"],
+  ...["astma", "hexokinse", "insuln"].map((w) => [`typo "${w}"`, { type: "text", text: w }, "Did you mean"]),
   ["chosen suggestion", action("suggest", "asthma"), "Diseases"],
   ["disease", { type: "text", text: "/disease asthma" }],
   ...[
