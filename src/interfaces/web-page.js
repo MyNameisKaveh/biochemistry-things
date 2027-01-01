@@ -7,24 +7,28 @@ export default String.raw`<!doctype html>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,400&family=Jost:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,500&family=Jost:wght@400;500&display=swap">
 <style>
   :root { --bg: #f3eee4; --card: #fbf8f1; --fg: #1d1a16; --muted: #7b7165; --accent: #a9322a; --on: #fbf8f1;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 18' fill='none' stroke='black' stroke-width='3'%3E%3Cpath d='M1 9h23M16 2l8 7-8 7'/%3E%3C/svg%3E");
     --second: #1f4a3c; --line: rgba(29,26,22,.16);
     --display: "Bodoni Moda", Didot, "Bodoni 72", Georgia, serif; --text: Jost, Futura, "Century Gothic", system-ui, sans-serif; }
   :root.dark { --bg: #15120f; --card: #1e1a16; --fg: #f0e9dc; --muted: #a3988a; --accent: #d9574a; --on: #15120f;
     --second: #86b5a2; --line: rgba(240,233,220,.16); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  h1, input, .source, #trail button, .chips button, .list button { font-variation-settings: "opsz" 11; }
   body { margin: 0 auto; max-width: 640px; padding: 0 18px 48px; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--text); overflow-wrap: anywhere; }
   header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0 8px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 12px; border-bottom: 1px solid var(--fg); }
   #trail { flex-basis: 100%; display: flex; align-items: center; gap: 7px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-top: 4px; color: var(--muted); }
-  #trail button { background: none; color: var(--accent); padding: 4px 0; font: italic 15px var(--display); letter-spacing: 0; text-transform: none; max-width: 180px; overflow: hidden; text-overflow: ellipsis; flex: none; }
+  #trail button { background: none; color: var(--accent); padding: 4px 0; font: italic 500 15px var(--display); letter-spacing: 0; text-transform: none; max-width: 180px; overflow: hidden; text-overflow: ellipsis; flex: none; }
   #trail button[aria-current] { color: var(--fg); }
   form { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 10px; }
-  input { flex: 1; min-width: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; color: var(--fg); font: italic 18px var(--display); outline: none; }
+  input { flex: 1; min-width: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; color: var(--fg); font: italic 500 18px var(--display); outline: none; }
   button { border: 0; border-radius: 2px; padding: 9px 16px; background: var(--accent); color: var(--on); font: 500 12px var(--text); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
   button:active { opacity: .7; }
-  #back { background: none; color: var(--accent); font-size: 20px; padding: 6px 2px; }
+  #back { background: none; color: var(--accent); padding: 8px 2px; }
+  .arrow, #back::before, .buttons button::after { content: ""; display: block; width: 26px; height: 18px; flex: none; background: currentColor; -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat; }
+  #back::before { transform: scaleX(-1); }
   .card { margin-top: 18px; padding-top: 14px; border-top: 3px solid var(--accent); }
   h1 { font: 600 30px/1.15 var(--display); letter-spacing: -.01em; margin: 0 0 6px; }
   .value { white-space: pre-line; }
@@ -37,10 +41,11 @@ export default String.raw`<!doctype html>
   .buttons { display: flex; flex-direction: column; margin-top: 16px; border-bottom: 1px solid var(--line); }
   .buttons:empty { display: none; }
   .buttons button { display: flex; justify-content: space-between; gap: 12px; text-align: left; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 2px; background: none; color: var(--fg); font: 400 16px var(--text); letter-spacing: 0; text-transform: none; }
-  .buttons button::after { content: "→"; color: var(--accent); }
+  .buttons button { align-items: center; }
+  .buttons button::after { color: var(--accent); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .chips button, .list button { background: none; color: var(--fg); border: 1px solid var(--line); border-radius: 99px; font: italic 15px var(--display); letter-spacing: 0; text-transform: none; padding: 6px 14px; }
-  .source { display: inline-block; margin-top: 12px; font: italic 14px var(--display); color: var(--accent); }
+  .chips button, .list button { background: none; color: var(--fg); border: 1px solid var(--line); border-radius: 99px; font: italic 500 15px var(--display); letter-spacing: 0; text-transform: none; padding: 6px 14px; }
+  .source { display: inline-block; margin-top: 12px; font: italic 500 14px var(--display); color: var(--accent); }
   #viewer { position: relative; height: 310px; border-radius: 2px; overflow: hidden; background: #fff; margin-top: 16px; border: 1px solid var(--line); }
   #note { color: #444; padding: 12px; }
   details.card { border-top: 1px solid var(--fg); margin-top: 14px; padding-top: 10px; }
@@ -61,7 +66,7 @@ export default String.raw`<!doctype html>
 </head>
 <body>
 <header>
-<button id="back" type="button" aria-label="Back" hidden>←</button>
+<button id="back" type="button" aria-label="Back" hidden></button>
 <form id="search"><input id="q" type="search" placeholder="Gene, protein or disease" autocomplete="off"><button>Search</button></form>
 <nav id="trail" aria-label="Path" hidden></nav>
 </header>
