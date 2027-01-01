@@ -9,25 +9,36 @@ export default String.raw`<!doctype html>
 <style>
   :root { --bg: var(--tg-theme-bg-color, #0f1417); --fg: var(--tg-theme-text-color, #e8eef0);
     --card: var(--tg-theme-secondary-bg-color, #1a2227); --muted: var(--tg-theme-hint-color, #8a9aa2);
-    --accent: var(--tg-theme-button-color, #1f9d8b); --on: var(--tg-theme-button-text-color, #fff); }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 12px 16px 40px; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
-  form { display: flex; gap: 8px; }
-  input { flex: 1; min-width: 0; padding: 12px; border: 0; border-radius: 12px; background: var(--card); color: var(--fg); font-size: 16px; }
-  button { border: 0; border-radius: 12px; padding: 11px 14px; background: var(--accent); color: var(--on); font-size: 15px; }
-  #back { margin-top: 10px; background: var(--card); color: var(--fg); }
-  .card { background: var(--card); border-radius: 16px; padding: 14px; margin-top: 12px; }
-  h1 { font-size: 20px; margin: 0; }
-  .label { color: var(--muted); font-size: 13px; }
+    --accent: var(--tg-theme-button-color, #1f9d8b); --on: var(--tg-theme-button-text-color, #fff);
+    --line: rgba(128,128,128,.22); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0 auto; max-width: 640px; padding: 0 14px 40px; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, sans-serif; overflow-wrap: anywhere; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; }
+  form { flex: 1; min-width: 0; display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 11px 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--fg); font-size: 16px; outline: none; }
+  input:focus { border-color: var(--accent); }
+  button { border: 0; border-radius: 99px; padding: 10px 16px; background: var(--accent); color: var(--on); font-size: 14px; cursor: pointer; }
+  button:active { opacity: .7; }
+  #back { background: var(--card); color: var(--fg); border: 1px solid var(--line); padding: 10px 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-top: 10px; }
+  h1 { font-size: 19px; line-height: 1.3; margin: 0; }
   .value { white-space: pre-line; }
-  .field { margin-top: 10px; }
-  .buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-  #viewer { position: relative; height: 320px; border-radius: 16px; overflow: hidden; background: #fff; margin-top: 12px; }
+  .label { color: var(--muted); font-size: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .field { background: var(--bg); border-radius: 12px; padding: 8px 10px; }
+  .wide { grid-column: 1 / -1; }
+  summary { cursor: pointer; padding: 2px 0; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .buttons button { flex: 1 1 calc(50% - 4px); border-radius: 14px; background: var(--card); color: var(--fg); border: 1px solid var(--line); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chips button { background: var(--bg); color: var(--fg); border: 1px solid var(--line); }
+  .source { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--accent); }
+  #viewer { position: relative; height: 300px; border-radius: 18px; overflow: hidden; background: #fff; margin-top: 10px; }
   #note { color: #444; padding: 12px; }
-  details { margin-top: 12px; } summary { padding: 8px 0; }
-  .list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .list { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
   .list button { background: var(--bg); color: var(--fg); font-size: 13px; padding: 8px 10px; }
-  a { color: var(--accent); }
+  .loading { height: 110px; animation: pulse 1s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: .4; } }
   .zoom { overflow: hidden; background: #fff; border-radius: 16px; margin-top: 12px; user-select: none; }
   .zoom img { display: block; width: 100%; transform-origin: 0 0; -webkit-user-drag: none; }
   .tools { display: flex; gap: 8px; margin-top: 8px; }
@@ -36,8 +47,10 @@ export default String.raw`<!doctype html>
 </style>
 </head>
 <body>
-<form id="search"><input id="q" placeholder="Gene or protein, e.g. TP53" autocomplete="off"><button>Search</button></form>
-<button id="back" hidden>← Back</button>
+<header>
+<button id="back" type="button" aria-label="Back" hidden>←</button>
+<form id="search"><input id="q" type="search" placeholder="Gene or protein, e.g. TP53" autocomplete="off"><button>Search</button></form>
+</header>
 <main id="out"></main>
 <script>
   var out = document.getElementById("out"), back = document.getElementById("back");
@@ -57,7 +70,7 @@ export default String.raw`<!doctype html>
   }
   function load(query, isBack) {
     var ticket = ++current;
-    out.replaceChildren(el("div", "Loading…", "card"));
+    out.replaceChildren(el("div", "", "card loading"), el("div", "", "card loading"));
     fetch("api?" + query).then(function (r) { return r.json(); }).then(function (reply) {
       if (ticket !== current) return;
       if (!isBack) history_.push(query);
@@ -67,6 +80,7 @@ export default String.raw`<!doctype html>
       if (ticket === current) out.replaceChildren(el("div", "Could not load. Please try again.", "card"));
     });
   }
+  function current_query_has_value() { return history_[history_.length - 1] !== "q="; }
   function render(reply) {
     out.replaceChildren();
     if (reply.model) viewer(reply.model);
@@ -74,16 +88,37 @@ export default String.raw`<!doctype html>
     var card = el("div", "", "card");
     if (reply.title) card.append(el("h1", (reply.icon ? reply.icon + " " : "") + reply.title));
     if (reply.text) card.append(el("div", reply.text, "value"));
+    var grid = el("div", "", "grid");
     (reply.fields || []).forEach(function (f) {
-      var box = el(f.style === "fold" ? "details" : "div", "", "field");
-      box.append(el(f.style === "fold" ? "summary" : "div", (f.icon ? f.icon + " " : "") + f.label, "label"));
-      box.append(el("div", String(f.value), "value"));
-      card.append(box);
+      var fold = f.style === "fold", value = String(f.value);
+      var box = el(fold ? "details" : "div", "", "field");
+      if (fold || value.length > 22 || f.style === "block") box.className += " wide";
+      box.append(el(fold ? "summary" : "div", (f.icon ? f.icon + " " : "") + f.label, "label"));
+      box.append(el("div", value, "value"));
+      grid.append(box);
     });
+    // A lone short field at the end of a row takes the full width.
+    var column = 0, last = null;
+    Array.from(grid.children).forEach(function (box) {
+      if (box.classList.contains("wide")) { if (column) last.classList.add("wide"); column = 0; }
+      else column = 1 - column;
+      last = box;
+    });
+    if (column) last.classList.add("wide");
+    if (grid.childNodes.length) card.append(grid);
     if (reply.source && reply.source.url.indexOf("https://") === 0) {
-      var a = el("a", "🔗 " + reply.source.name);
+      var a = el("a", "🔗 " + reply.source.name, "source");
       a.href = reply.source.url; a.target = "_blank"; a.rel = "noopener";
-      var p = el("div", "", "field"); p.append(a); card.append(p);
+      card.append(a);
+    }
+    if (!current_query_has_value()) {
+      var chips = el("div", "", "chips");
+      ["insulin", "TP53", "HK1", "BRCA1", "hemoglobin subunit beta"].forEach(function (name) {
+        var c = el("button", name);
+        c.onclick = function () { document.getElementById("q").value = name; load("q=" + encodeURIComponent(name)); };
+        chips.append(c);
+      });
+      card.append(chips);
     }
     out.append(card);
     var buttons = el("div", "", "buttons");

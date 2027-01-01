@@ -54,4 +54,4 @@ src/
 - Show partial results if one source fails
 - Same core usable by Telegram, web and phone app
 - Structure groups: alone vs with other molecules (done)
-- Later: make the web app nicer and user friendly while keeping it light
+- Light, user-friendly web design: first pass done (sticky search, compact fields, examples); adjust from feedback
