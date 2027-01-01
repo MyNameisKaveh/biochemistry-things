@@ -12,13 +12,15 @@ import network from "./features/network/index.js";
 import disease from "./features/disease/index.js";
 import * as string from "./sources/string.js";
 import * as opentargets from "./sources/opentargets.js";
+import drugs from "./features/drugs/index.js";
+import * as chembl from "./sources/chembl.js";
 import * as ncbi from "./sources/ncbi.js";
 import * as pdbe from "./sources/pdbe.js";
 import * as uniprot from "./sources/uniprot.js";
 
-export const features = [help, protein, gene, structure, pathway, sequence, network, disease, suggest];
+export const features = [help, protein, structure, pathway, drugs, network, gene, sequence, disease, suggest];
 export const services = {
-  sources: { uniprot, ncbi, pdbe, rcsb, reactome, string, opentargets },
+  sources: { uniprot, ncbi, pdbe, rcsb, reactome, string, opentargets, chembl },
   // Buttons that other features add to a card of the given kind.
   links: (kind, record) => features.flatMap((f) => f.links?.[kind]?.(record) ?? []),
 };

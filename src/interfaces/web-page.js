@@ -51,7 +51,11 @@ export default String.raw`<!doctype html>
   .zoom img { display: block; width: 100%; transform-origin: 0 0; -webkit-user-drag: none; }
   .tools { display: flex; gap: 8px; margin-top: 8px; }
   .tools button { flex: 1; background: none; color: var(--fg); border: 1px solid var(--line); }
-  [hidden] { display: none; }
+  .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 4px; }
+  .nav button { background: var(--card); color: var(--fg); border: 1px solid var(--line); padding: 12px 4px; font: 400 14px var(--text); letter-spacing: 0; text-transform: none; }
+  .heading { margin-top: 24px; }
+  .chips .label { flex-basis: 100%; }
+  [hidden], #trail[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -141,6 +145,9 @@ export default String.raw`<!doctype html>
     else if (reply.image && reply.image.indexOf("https://") === 0) zoomable(reply.image, reply.title);
     var card = el("div", "", "card");
     if (reply.title) card.append(el("h1", reply.title));
+    var nav = el("div", "", "nav");
+    (reply.buttons || []).forEach(function (b) { if (b.nav) nav.append(button(b)); });
+    if (nav.childNodes.length) card.append(nav);
     if (reply.text) card.append(el("div", reply.text, "value"));
     var grid = el("div", "", "grid");
     (reply.fields || []).forEach(function (f) {
@@ -167,16 +174,23 @@ export default String.raw`<!doctype html>
     }
     if (!current_query_has_value()) {
       var chips = el("div", "", "chips");
-      ["insulin", "TP53", "HK1", "BRCA1", "/disease asthma"].forEach(function (name) {
-        var c = el("button", name);
-        c.onclick = function () { load("q=" + encodeURIComponent(name), { typed: name }); };
-        chips.append(c);
-      });
+      function group(title, prefix, names) {
+        chips.append(el("div", title, "label"));
+        names.forEach(function (name) {
+          var c = el("button", name);
+          c.onclick = function () { load("q=" + encodeURIComponent(prefix + name), { typed: prefix + name }); };
+          chips.append(c);
+        });
+      }
+      group("Try a protein", "", ["insulin", "TP53", "HK1", "BRCA1"]);
+      group("Try a disease", "/disease ", ["asthma", "diabetes"]);
       card.append(chips);
     }
     out.append(card);
     var buttons = el("div", "", "buttons");
-    (reply.buttons || []).forEach(function (b) { buttons.append(button(b)); });
+    var rest = (reply.buttons || []).filter(function (b) { return !b.nav; });
+    rest.forEach(function (b) { buttons.append(button(b)); });
+    if (nav.childNodes.length && rest.length) out.append(el("div", "Other matches", "label heading"));
     out.append(buttons);
     var groups = {};
     (reply.list || []).forEach(function (i) { (groups[i.group] = groups[i.group] || []).push(i); });

@@ -36,7 +36,7 @@ function card(p, others, links) {
     icon: p.ec.length ? "⚙️" : "🔬",
     fields,
     source: { name: `UniProt ${p.accession}`, url: p.url },
-    buttons: [...links("protein", p), ...others.map((o) => ({
+    buttons: [...links("protein", p).map((b) => ({ ...b, nav: true })), ...others.map((o) => ({
       label: shorten(`${o.gene || o.accession} · ${o.name}`, 40),
       feature: "protein",
       data: o.accession,

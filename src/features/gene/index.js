@@ -4,7 +4,7 @@ export default {
   // Adds a "Gene" button to any protein card that has an NCBI gene ID.
   links: {
     protein: (p) =>
-      p.geneId ? [{ label: "🧬 About the gene", feature: "gene", data: `${p.geneId}.${p.accession}` }] : [],
+      p.geneId ? [{ label: "🧬 Gene", feature: "gene", data: `${p.geneId}.${p.accession}` }] : [],
   },
 
   async onAction(data, { sources }) {

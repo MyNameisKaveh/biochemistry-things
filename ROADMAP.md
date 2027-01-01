@@ -54,3 +54,6 @@ src/
 - Later: drugs (ChEMBL), tissue expression (Human Protein Atlas), compare two proteins, random or daily protein
 - Layout and structure to be discussed
 - Breadcrumb path in the Mini App (done). A feature may set `crumb` on a reply to name its step.
+- Drugs per protein (ChEMBL, done)
+- Protein card links as tiles under the title (done); buttons marked `nav` are shown that way
+- `scripts/check.mjs` calls the real sources on every push

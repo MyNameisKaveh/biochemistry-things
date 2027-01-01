@@ -1,0 +1,31 @@
+// Calls the real data sources once, to catch a changed or misread format.
+import { createApp } from "../src/core/app.js";
+import { features, services } from "../src/registry.js";
+
+const app = createApp(features, services);
+const action = (feature, data) => ({ type: "action", feature, data });
+const cases = [
+  ["protein search", { type: "text", text: "TP53" }],
+  ["gene", action("gene", "7157.P04637")],
+  ["structures", action("structure", "P04637")],
+  ["pathways", action("pathway", "P19367")],
+  ["sequence", action("sequence", "P04637")],
+  ["partners", action("network", "TP53.P04637")],
+  ["drugs EGFR", action("drugs", "P00533")],
+  ["drugs FGFR1", action("drugs", "P11362")],
+  ["disease", { type: "text", text: "/disease asthma" }],
+];
+
+let failed = 0;
+for (const [name, event] of cases) {
+  try {
+    const reply = await app.handle(event);
+    const fields = (reply.fields ?? []).map((f) => `  ${f.label}: ${String(f.value).slice(0, 300)}`);
+    console.log(`\n== ${name}: ${reply.title ?? reply.text}\n${fields.join("\n")}\n  buttons: ${(reply.buttons ?? []).length}`);
+    if (!reply.source && name !== "disease") throw new Error("no record came back");
+  } catch (err) {
+    failed++;
+    console.log(`\n== ${name}: FAILED ${err.message}`);
+  }
+}
+process.exit(failed ? 1 : 0);
