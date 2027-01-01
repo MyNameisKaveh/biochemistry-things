@@ -2,7 +2,22 @@ const BASE = "https://rest.uniprot.org/uniprotkb";
 const FIELDS = "accession,protein_name,gene_primary,organism_name,length,cc_function,ec,cc_catalytic_activity,xref_geneid,mass,cc_cofactor,cc_subcellular_location,cc_disease";
 const HUMAN = "organism_id:9606 AND reviewed:true";
 
-export async function search(input) {
+// Several features look at the same words, so recent searches are kept.
+const recent = new Map();
+
+export function search(input) {
+  const key = input.trim().toLowerCase();
+  if (!recent.has(key)) {
+    if (recent.size >= 100) recent.delete(recent.keys().next().value);
+    recent.set(key, find(input).catch((err) => {
+      recent.delete(key);
+      throw err;
+    }));
+  }
+  return recent.get(key).then((found) => [...found]);
+}
+
+async function find(input) {
   const term = input.replace(/[^\p{L}\p{N} .,'()-]/gu, " ").trim().slice(0, 80);
   if (term.length < 2) return [];
 

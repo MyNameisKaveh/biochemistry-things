@@ -66,7 +66,7 @@ export default String.raw`<!doctype html>
 <body>
 <header>
 <button id="back" type="button" aria-label="Back" hidden></button>
-<form id="search"><input id="q" type="search" placeholder="Gene, protein or disease" autocomplete="off"><button>Search</button></form>
+<form id="search"><input id="q" type="search" placeholder="Protein, molecule, disease" autocomplete="off"><button>Search</button></form>
 <nav id="trail" aria-label="Path" hidden></nav>
 </header>
 <main id="out"></main>
@@ -146,7 +146,7 @@ export default String.raw`<!doctype html>
   }
   function render(reply) {
     out.replaceChildren();
-    if (reply.model) viewer(reply.model);
+    if (reply.model) viewer(reply.model, reply.image);
     else if (reply.image && reply.image.indexOf("https://") === 0) zoomable(reply.image, reply.title);
     var card = el("div", "", "card");
     if (reply.title) card.append(el("h1", reply.title));
@@ -188,6 +188,7 @@ export default String.raw`<!doctype html>
         });
       }
       group("Examples of proteins", ["insulin", "TP53", "HK1", "BRCA1"]);
+      group("Examples of molecules", ["glucose", "ATP", "cholesterol"]);
       group("Examples of diseases", ["asthma", "diabetes"]);
       card.append(chips);
     }
@@ -277,23 +278,33 @@ export default String.raw`<!doctype html>
     });
     box.append(img); out.append(box, tools); apply();
   }
-  function viewer(id) {
+  function viewer(model, fallback) {
+    // A PDB id for proteins, or {url, format} for other models.
+    var url = model.url || "https://files.rcsb.org/download/" + encodeURIComponent(model) + ".cif";
+    var format = model.format || "cif";
     var box = el("div"); box.id = "viewer";
     var note = el("div", "Loading 3D model…"); note.id = "note";
     box.append(note); out.append(box);
-    fetch("https://files.rcsb.org/download/" + encodeURIComponent(id) + ".cif").then(function (r) {
+    fetch(url).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.text();
     }).then(function (data) {
       if (!box.isConnected) return;
       note.remove();
       var v = $3Dmol.createViewer(box, { backgroundColor: "white" });
-      v.addModel(data, "cif");
-      v.setStyle({}, { cartoon: { colorscheme: "chain" } });
-      v.setStyle({ hetflag: true }, { stick: {} });
-      v.setStyle({ resn: "HOH" }, {});
+      v.addModel(data, format);
+      if (format === "sdf") v.setStyle({}, { stick: { radius: 0.15 }, sphere: { scale: 0.25 } });
+      else {
+        v.setStyle({}, { cartoon: { colorscheme: "chain" } });
+        v.setStyle({ hetflag: true }, { stick: {} });
+        v.setStyle({ resn: "HOH" }, {});
+      }
       v.zoomTo(); v.render();
-    }).catch(function () { note.textContent = "3D model is not available here. Use the link below."; });
+    }).catch(function () {
+      note.textContent = "3D model is not available here. Use the link below.";
+      // Show the flat drawing instead, when there is one.
+      if (fallback && box.isConnected) { var img = el("img"); img.src = fallback; img.style.width = "100%"; box.replaceChildren(img); }
+    });
   }
   document.getElementById("search").onsubmit = function (e) {
     e.preventDefault();

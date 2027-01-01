@@ -58,3 +58,4 @@ src/
 - Protein card links as tiles under the title (done); buttons marked `nav` are shown that way
 - `scripts/check.mjs` calls the real sources on every push
 - A plain search finds diseases too; drug names link to ChEMBL (done)
+- Molecules (PubChem): card, 2D and 3D, Reactome pathways (done)

@@ -8,6 +8,14 @@ export async function pathwaysOf(accession) {
   return (await res.json()).map((p) => ({ id: p.stId, name: p.displayName }));
 }
 
+export async function pathwaysOfChebi(id) {
+  if (!/^\d{1,9}$/.test(id)) return [];
+  const res = await fetch(`${BASE}/data/mapping/ChEBI/${id}/pathways?species=9606`);
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(`Reactome ${res.status}`);
+  return (await res.json()).map((p) => ({ id: p.stId, name: p.displayName }));
+}
+
 export async function pathway(id) {
   if (!/^R-[A-Z]{3}-\d+$/.test(id)) return null;
   const res = await fetch(`${BASE}/data/query/${id}`);
