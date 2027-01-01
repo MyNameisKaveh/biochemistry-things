@@ -1,0 +1,31 @@
+name: Channel posts
+on:
+  schedule:
+    - cron: "30 6 * * *"   # daily, 10:00 in Tehran
+    - cron: "30 7 5 * *"   # monthly, on the 5th
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Which post
+        type: choice
+        options: [day, month]
+        default: day
+      dry_run:
+        description: Only print, do not send
+        type: boolean
+        default: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/post.mjs "$KIND"
+        env:
+          KIND: ${{ inputs.kind || (github.event.schedule == '30 7 5 * *' && 'month') || 'day' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          CHANNEL: "@BiochemThings"
+          BOT: BiochemThingsBot
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

@@ -6,6 +6,7 @@ const app = createApp(features, services);
 const action = (feature, data) => ({ type: "action", feature, data });
 const cases = [
   ["protein search", { type: "text", text: "TP53" }],
+  ["start link", { type: "text", text: "/start protein_P19367" }, "Hexokinase"],
   ["gene", action("gene", "7157.P04637")],
   ["structures", action("structure", "P04637")],
   ["pathways", action("pathway", "P19367")],

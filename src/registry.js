@@ -17,13 +17,18 @@ import * as chembl from "./sources/chembl.js";
 import molecule from "./features/molecule/index.js";
 import * as pubchem from "./sources/pubchem.js";
 import * as chebi from "./sources/chebi.js";
+import daily from "./features/daily/index.js";
+import motm from "./features/motm/index.js";
+import * as pdb101 from "./sources/pdb101.js";
 import * as ncbi from "./sources/ncbi.js";
 import * as pdbe from "./sources/pdbe.js";
 import * as uniprot from "./sources/uniprot.js";
 
-export const features = [help, molecule, disease, protein, structure, pathway, drugs, network, gene, sequence, suggest];
+export const features = [help, molecule, disease, protein, structure, pathway, drugs, network, gene, sequence, suggest, daily, motm];
 export const services = {
-  sources: { uniprot, ncbi, pdbe, rcsb, reactome, string, opentargets, chembl, pubchem, chebi },
+  sources: { uniprot, ncbi, pdbe, rcsb, reactome, string, opentargets, chembl, pubchem, chebi, pdb101 },
+  // Runs an action of another feature, for links that open the bot on a record.
+  open: (feature, data) => features.find((f) => f.id === feature)?.onAction?.(data, services) ?? null,
   // Buttons that other features add to a card of the given kind.
   links: (kind, record) => features.flatMap((f) => f.links?.[kind]?.(record) ?? []),
 };

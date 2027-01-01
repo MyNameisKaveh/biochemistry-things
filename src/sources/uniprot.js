@@ -132,3 +132,11 @@ export async function sequence(accession) {
   const e = await res.json();
   return { gene: e.genes?.[0]?.geneName?.value, value: e.sequence?.value ?? "", mass: e.sequence?.molWeight };
 }
+
+// Accessions of all human enzymes with a recorded reaction. A long list, used by scheduled posts.
+export async function enzymes() {
+  const params = new URLSearchParams({ query: `cc_catalytic_activity:* AND ${HUMAN}`, format: "list" });
+  const res = await fetch(`${BASE}/stream?${params}`);
+  if (!res.ok) throw new Error(`UniProt ${res.status}`);
+  return (await res.text()).split("\n").filter(Boolean).sort();
+}

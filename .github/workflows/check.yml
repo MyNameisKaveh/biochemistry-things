@@ -12,3 +12,5 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/check.mjs
+      - run: DRY_RUN=true node scripts/post.mjs day && DRY_RUN=true node scripts/post.mjs month
+        if: always()
