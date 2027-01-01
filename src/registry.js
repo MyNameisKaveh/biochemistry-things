@@ -8,13 +8,17 @@ import * as rcsb from "./sources/rcsb.js";
 import * as reactome from "./sources/reactome.js";
 import suggest from "./features/suggest/index.js";
 import sequence from "./features/sequence/index.js";
+import network from "./features/network/index.js";
+import disease from "./features/disease/index.js";
+import * as string from "./sources/string.js";
+import * as opentargets from "./sources/opentargets.js";
 import * as ncbi from "./sources/ncbi.js";
 import * as pdbe from "./sources/pdbe.js";
 import * as uniprot from "./sources/uniprot.js";
 
-export const features = [help, protein, gene, structure, pathway, sequence, suggest];
+export const features = [help, protein, gene, structure, pathway, sequence, network, disease, suggest];
 export const services = {
-  sources: { uniprot, ncbi, pdbe, rcsb, reactome },
+  sources: { uniprot, ncbi, pdbe, rcsb, reactome, string, opentargets },
   // Buttons that other features add to a card of the given kind.
   links: (kind, record) => features.flatMap((f) => f.links?.[kind]?.(record) ?? []),
 };

@@ -122,7 +122,7 @@ export default String.raw`<!doctype html>
     }
     if (!current_query_has_value()) {
       var chips = el("div", "", "chips");
-      ["insulin", "TP53", "HK1", "BRCA1", "hemoglobin subunit beta"].forEach(function (name) {
+      ["insulin", "TP53", "HK1", "BRCA1", "/disease asthma"].forEach(function (name) {
         var c = el("button", name);
         c.onclick = function () { document.getElementById("q").value = name; load("q=" + encodeURIComponent(name)); };
         chips.append(c);

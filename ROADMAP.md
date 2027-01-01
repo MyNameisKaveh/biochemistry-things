@@ -58,3 +58,7 @@ src/
 - Design direction: Italian designer style (ivory, deep red and green, Bodoni and Jost, thin rules)
 - Inline mode (done; enable with /setinline in BotFather)
 - Typo suggestions: swapped or extra letters (done); missing or wrong letters still to add
+- Protein partners network (STRING, done)
+- Disease to genes (Open Targets, done)
+- Later: drugs (ChEMBL), tissue expression (Human Protein Atlas), compare two proteins, random or daily protein
+- Layout and structure to be discussed

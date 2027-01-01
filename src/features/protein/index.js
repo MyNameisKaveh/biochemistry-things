@@ -8,7 +8,10 @@ export default {
   },
 
   async onAction(accession, { sources, links }) {
-    const protein = await sources.uniprot.get(accession);
+    // "=GENE" means: find by gene name (used by buttons from other features).
+    const protein = accession.startsWith("=")
+      ? (await sources.uniprot.search(accession.slice(1)))[0]
+      : await sources.uniprot.get(accession);
     return protein ? card(protein, [], links) : null;
   },
 };
