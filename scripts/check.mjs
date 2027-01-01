@@ -14,15 +14,20 @@ const cases = [
   ["drugs EGFR", action("drugs", "P00533")],
   ["drugs FGFR1", action("drugs", "P11362")],
   ["disease", { type: "text", text: "/disease asthma" }],
+  ...[
+    ["asthma", "Diseases"], ["diabetes", "Diseases"], ["breast cancer", "Diseases"],
+    ["insulin", "Insulin"], ["hexokinase", "Hexokinase"], ["TP53", "p53"],
+  ].map(([text, expect]) => [`plain "${text}"`, { type: "text", text }, expect]),
 ];
 
 let failed = 0;
-for (const [name, event] of cases) {
+for (const [name, event, expect] of cases) {
   try {
     const reply = await app.handle(event);
     const fields = (reply.fields ?? []).map((f) => `  ${f.label}: ${String(f.value).slice(0, 300)}`);
     console.log(`\n== ${name}: ${reply.title ?? reply.text}\n${fields.join("\n")}\n  buttons: ${(reply.buttons ?? []).length}`);
-    if (!reply.source && name !== "disease") throw new Error("no record came back");
+    if (expect && !reply.title?.includes(expect)) throw new Error(`expected ${expect}, got ${reply.title ?? reply.text}`);
+    if (!expect && !reply.source && name !== "disease") throw new Error("no record came back");
   } catch (err) {
     failed++;
     console.log(`\n== ${name}: FAILED ${err.message}`);

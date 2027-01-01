@@ -18,32 +18,34 @@ export default {
     const approved = drugs.filter((d) => d.phase === 4);
     const trials = drugs.filter((d) => d.phase < 4 && d.phase > 0);
     const fields = [
-      { icon: "✅", label: `Approved drugs (${approved.length})`, value: lines(approved, false), style: "block" },
-      { icon: "🧪", label: `In clinical trials (${trials.length})`, value: lines(trials, true), style: "fold" },
-    ].filter((f) => f.value);
+      section("✅", `Approved drugs (${approved.length})`, approved, false, "block"),
+      section("🧪", `In clinical trials (${trials.length})`, trials, true, "fold"),
+    ].filter((f) => f.items.length);
 
     return {
       title: "Drugs",
       crumb: "Drugs",
       icon: "💊",
       text: "Drugs that act on this protein. For learning, not medical advice.",
-      fields: fields.length ? fields : [{ label: "Other compounds", value: lines(drugs, false), style: "block" }],
+      fields: fields.length ? fields : [section("💊", "Other compounds", drugs, false, "block")],
       source,
       buttons: [back],
     };
   },
 };
 
-// One line per drug; "group target" means the record covers a family or complex.
-function lines(list, withPhase) {
-  const out = list.slice(0, MAX).map((d) => {
-    const notes = [
+// One line per drug, each with its ChEMBL page; "group target" means the record covers a family or complex.
+function section(icon, label, list, withPhase, style) {
+  const items = list.slice(0, MAX).map((d) => ({
+    name: d.name,
+    url: `https://www.ebi.ac.uk/chembl/explore/compound/${d.id}`,
+    note: [
       d.action?.toLowerCase(),
       withPhase && (d.phase >= 1 ? `phase ${d.phase}` : "early phase 1"),
       !d.direct && "group target",
-    ].filter(Boolean);
-    return `• ${d.name}${notes.length ? `: ${notes.join(", ")}` : ""}`;
-  });
-  if (list.length > MAX) out.push(`+ ${list.length - MAX} more on ChEMBL`);
-  return out.join("\n");
+    ].filter(Boolean).join(", "),
+  }));
+  const more = list.length > MAX ? `+ ${list.length - MAX} more on ChEMBL` : "";
+  const lines = items.map((i) => `• ${i.name}${i.note ? `: ${i.note}` : ""}`);
+  return { icon, label, value: [...lines, more].filter(Boolean).join("\n"), items, more, style };
 }

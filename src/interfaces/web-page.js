@@ -51,6 +51,7 @@ export default String.raw`<!doctype html>
   .zoom img { display: block; width: 100%; transform-origin: 0 0; -webkit-user-drag: none; }
   .tools { display: flex; gap: 8px; margin-top: 8px; }
   .tools button { flex: 1; background: none; color: var(--fg); border: 1px solid var(--line); }
+  .item { color: var(--accent); text-underline-offset: 3px; }
   .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 4px; }
   .nav button { background: var(--card); color: var(--fg); border: 1px solid var(--line); padding: 12px 4px; font: 400 14px var(--text); letter-spacing: 0; text-transform: none; }
   .heading { margin-top: 24px; }
@@ -61,7 +62,7 @@ export default String.raw`<!doctype html>
 <body>
 <header>
 <button id="back" type="button" aria-label="Back" hidden>←</button>
-<form id="search"><input id="q" type="search" placeholder="Gene or protein, e.g. TP53" autocomplete="off"><button>Search</button></form>
+<form id="search"><input id="q" type="search" placeholder="Gene, protein or disease" autocomplete="off"><button>Search</button></form>
 <nav id="trail" aria-label="Path" hidden></nav>
 </header>
 <main id="out"></main>
@@ -155,7 +156,7 @@ export default String.raw`<!doctype html>
       var box = el(fold ? "details" : "div", "", "field");
       if (fold || value.length > 22 || f.style === "block" || f.style === "mono") box.className += " wide";
       box.append(el(fold ? "summary" : "div", f.label, "label"));
-      box.append(el("div", value, f.style === "mono" ? "value mono" : "value"));
+      box.append(f.items ? linked(f) : el("div", value, f.style === "mono" ? "value mono" : "value"));
       grid.append(box);
     });
     // A lone short field at the end of a row takes the full width.
@@ -174,16 +175,16 @@ export default String.raw`<!doctype html>
     }
     if (!current_query_has_value()) {
       var chips = el("div", "", "chips");
-      function group(title, prefix, names) {
+      function group(title, names) {
         chips.append(el("div", title, "label"));
         names.forEach(function (name) {
           var c = el("button", name);
-          c.onclick = function () { load("q=" + encodeURIComponent(prefix + name), { typed: prefix + name }); };
+          c.onclick = function () { load("q=" + encodeURIComponent(name), { typed: name }); };
           chips.append(c);
         });
       }
-      group("Try a protein", "", ["insulin", "TP53", "HK1", "BRCA1"]);
-      group("Try a disease", "/disease ", ["asthma", "diabetes"]);
+      group("Examples of proteins", ["insulin", "TP53", "HK1", "BRCA1"]);
+      group("Examples of diseases", ["asthma", "diabetes"]);
       card.append(chips);
     }
     out.append(card);
@@ -203,6 +204,20 @@ export default String.raw`<!doctype html>
       out.append(d);
     });
     window.scrollTo(0, 0);
+  }
+  // One line per item, each name opening its own page.
+  function linked(field) {
+    var list = el("div", "", "value");
+    field.items.forEach(function (item) {
+      var line = el("div"), a = el("a", item.name + " \u2197", "item");
+      if (item.url.indexOf("https://") === 0) a.href = item.url;
+      a.target = "_blank"; a.rel = "noopener";
+      line.append(a);
+      if (item.note) line.append(" \u00b7 " + item.note);
+      list.append(line);
+    });
+    if (field.more) list.append(el("div", field.more));
+    return list;
   }
   // Picture with pinch zoom, drag to move and double tap to reset.
   function zoomable(src, alt) {

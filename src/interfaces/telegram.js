@@ -115,8 +115,16 @@ function rows(buttons) {
   return out;
 }
 
-function field({ icon, label, value, style }) {
+// A field with items lists one linked name per line.
+function linked({ items, more }) {
+  const lines = items.map((i) => `• <a href="${esc(i.url)}">${esc(i.name)}</a>${i.note ? `: ${esc(i.note)}` : ""}`);
+  if (more) lines.push(esc(more));
+  return lines.join("\n");
+}
+
+function field({ icon, label, value, style, items, more }) {
   const head = `${icon ? icon + " " : ""}<b>${esc(label)}</b>`;
+  if (items) return `${head}\n<blockquote${style === "fold" ? " expandable" : ""}>${linked({ items, more })}</blockquote>`;
   if (style === "code") return `${head}: <code>${esc(value)}</code>`;
   if (style === "mono") return `${head}\n<pre>${esc(value)}</pre>`;
   if (style === "block") return `${head}\n<blockquote>${esc(value)}</blockquote>`;

@@ -18,7 +18,7 @@ import * as ncbi from "./sources/ncbi.js";
 import * as pdbe from "./sources/pdbe.js";
 import * as uniprot from "./sources/uniprot.js";
 
-export const features = [help, protein, structure, pathway, drugs, network, gene, sequence, disease, suggest];
+export const features = [help, disease, protein, structure, pathway, drugs, network, gene, sequence, suggest];
 export const services = {
   sources: { uniprot, ncbi, pdbe, rcsb, reactome, string, opentargets, chembl },
   // Buttons that other features add to a card of the given kind.
