@@ -84,3 +84,14 @@ function rank(s) {
   const order = ["X-ray", "NMR", "EM"].indexOf(s.method);
   return order < 0 ? 3 : order;
 }
+
+// Human proteins matching any of several spellings (gene name or protein name).
+export async function searchAny(words) {
+  const safe = words.filter((w) => /^[A-Za-z0-9-]{3,25}$/.test(w));
+  if (!safe.length) return [];
+  const clauses = safe.flatMap((w) => [`gene_exact:${w}`, `protein_name:${w}`]);
+  const found = await query(`(${clauses.join(" OR ")}) AND ${HUMAN}`);
+  const wanted = new Set(safe.map((w) => w.toLowerCase()));
+  const exact = (p) => (wanted.has((p.gene ?? "").toLowerCase()) || wanted.has(p.name.toLowerCase()) ? 0 : 1);
+  return found.sort((a, b) => exact(a) - exact(b));
+}
