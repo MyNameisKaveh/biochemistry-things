@@ -25,9 +25,9 @@ export default {
     return reply;
   },
 
-  // data: "CID", "CID.3d" or "CID.paths"
+  // data: "CID", "CID.3d", "CID.paths" or "CID.paths.page"
   async onAction(data, { sources }) {
-    const [cid, view] = data.split(".");
+    const [cid, view, page] = data.split(".");
     const m = await sources.pubchem.compound(cid);
     if (!m) return null;
     const back = { label: "⬅️ Back to molecule", feature: "molecule", data: m.cid };
@@ -44,27 +44,34 @@ export default {
         buttons: [back],
       };
     }
-    if (view === "paths") return pathways(m, back, sources);
+    if (view === "paths") return pathways(m, Number(page) || 0, back, sources);
     return card(m);
   },
 };
 
-async function pathways(m, back, sources) {
+const PAGE = 12;
+
+async function pathways(m, page, back, sources) {
   const named = await sources.pubchem.chebiIds(m.cid);
   const ids = [...new Set((await Promise.all(named.map((id) => sources.chebi.forms(id)))).flat())].slice(0, 10);
   const lists = await Promise.all(ids.map((id) => sources.reactome.pathwaysOfChebi(id)));
-  const found = [...new Map(lists.flat().map((p) => [p.id, p])).values()];
+  const found = await sources.reactome.ordered([...new Map(lists.flat().map((p) => [p.id, p])).values()]);
   if (!found.length) {
     return { crumb: "Pathways", text: "No human pathway was found in Reactome for this molecule.", buttons: [back] };
   }
+  const start = page * PAGE < found.length ? page * PAGE : 0;
   const short = (name) => (name.length > 45 ? name.slice(0, 44) + "…" : name);
+  const buttons = found.slice(start, start + PAGE).map((p) => ({ label: short(p.name), feature: "pathway", data: p.id }));
+  if (start + PAGE < found.length) {
+    buttons.push({ label: "➡️ More pathways", feature: "molecule", data: `${m.cid}.paths.${page + 1}` });
+  }
   return {
     title: "Pathways",
     crumb: "Pathways",
     icon: "🗺",
-    text: found.length > 12 ? `${found.length} found. The first 12:` : `${found.length} found. Choose one.`,
+    text: `${found.length} found. Metabolism first.`,
     source: { name: "Reactome", url: `https://reactome.org/content/query?q=${encodeURIComponent(m.name)}&species=Homo+sapiens` },
-    buttons: [...found.slice(0, 12).map((p) => ({ label: short(p.name), feature: "pathway", data: p.id })), back],
+    buttons: [...buttons, back],
   };
 }
 

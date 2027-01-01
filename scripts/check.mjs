@@ -15,6 +15,7 @@ const cases = [
   ["drugs FGFR1", action("drugs", "P11362")],
   ["glucose pathways", action("molecule", "5793.paths")],
   ["ATP pathways", action("molecule", "5957.paths")],
+  ["protein pathways order", action("pathway", "P04637")],
   ["ATP 3D", action("molecule", "5957.3d")],
   ["disease", { type: "text", text: "/disease asthma" }],
   ...[
@@ -33,6 +34,7 @@ let failed = 0;
 for (const [name, event, expect] of cases) {
   try {
     const reply = await app.handle(event);
+    if (/pathways/i.test(name)) console.log("  first:", reply.buttons.slice(0, 8).map((b) => b.label).join(" / "));
     const fields = (reply.fields ?? []).map((f) => `  ${f.label}: ${String(f.value).slice(0, 300)}`);
     console.log(`\n== ${name}: ${reply.title ?? ""} | ${reply.text ?? ""}\n${fields.join("\n")}\n  buttons: ${(reply.buttons ?? []).length}`);
     if (expect && !reply.title?.includes(expect)) throw new Error(`expected ${expect}, got ${reply.title ?? reply.text}`);

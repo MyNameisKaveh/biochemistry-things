@@ -1,5 +1,31 @@
 const BASE = "https://reactome.org/ContentService";
 
+// Order by Reactome's own top categories: metabolism first, disease last.
+// The order inside each group is left as it came.
+const METABOLISM = "R-HSA-1430728", DISEASE = "R-HSA-1643685";
+const members = new Map();
+
+async function membersOf(id) {
+  if (!members.has(id)) {
+    const res = await fetch(`${BASE}/data/pathway/${id}/containedEvents/stId`);
+    if (!res.ok) throw new Error(`Reactome ${res.status}`);
+    members.set(id, new Set((await res.text()).match(/R-HSA-\d+/g)));
+  }
+  return members.get(id);
+}
+
+export async function ordered(pathways) {
+  if (pathways.length < 2) return pathways;
+  try {
+    const [metabolism, disease] = await Promise.all([membersOf(METABOLISM), membersOf(DISEASE)]);
+    const rank = (p) => (metabolism.has(p.id) ? 0 : disease.has(p.id) ? 2 : 1);
+    return [...pathways].sort((a, b) => rank(a) - rank(b));
+  } catch (err) {
+    console.error(err);
+    return pathways;
+  }
+}
+
 export async function pathwaysOf(accession) {
   if (!/^[A-Z0-9]{6,10}$/.test(accession)) return [];
   const res = await fetch(`${BASE}/data/mapping/UniProt/${accession}/pathways?species=9606`);

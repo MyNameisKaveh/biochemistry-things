@@ -267,7 +267,7 @@ export default String.raw`<!doctype html>
     box.addEventListener("pointercancel", lift);
     // Keep the browser from scrolling or zooming the page during a two-finger pinch.
     box.addEventListener("touchmove", function (e) { if (e.touches.length > 1 || scale > 1) e.preventDefault(); }, { passive: false });
-    img.onerror = function () { box.remove(); tools.remove(); };
+    img.onerror = function () { box.replaceWith(el("div", "The picture could not load.", "field")); tools.remove(); };
 
     function tool(label, action) { var b = el("button", label); b.type = "button"; b.onclick = action; tools.append(b); }
     tool("−", function () { zoomAt(1 / 1.5, box.clientWidth / 2, box.clientHeight / 2); });

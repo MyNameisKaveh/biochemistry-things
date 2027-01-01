@@ -59,3 +59,4 @@ src/
 - `scripts/check.mjs` calls the real sources on every push
 - A plain search finds diseases too; drug names link to ChEMBL (done)
 - Molecules (PubChem): card, 2D and 3D, Reactome pathways (done)
+- Pathway lists: Reactome metabolism first, disease last (done). Molecule pictures are relayed through /file

@@ -12,7 +12,7 @@ export default {
     const [first, second] = data.split(".");
     return first.startsWith("R-")
       ? show(await sources.reactome.pathway(first), second)
-      : list(await sources.reactome.pathwaysOf(first), first, Number(second) || 0);
+      : list(await sources.reactome.ordered(await sources.reactome.pathwaysOf(first)), first, Number(second) || 0);
   },
 };
 
@@ -30,7 +30,7 @@ function list(pathways, accession, page) {
     buttons.push({ label: "➡️ More pathways", feature: "pathway", data: `${accession}.${page + 1}` });
   }
   const source = { name: "Reactome", url: `https://reactome.org/content/query?q=${accession}&species=Homo+sapiens` };
-  return { title: "Pathways", crumb: "Pathways", icon: "🗺", text: `${pathways.length} found. Choose one.`, source, buttons: [...buttons, back] };
+  return { title: "Pathways", crumb: "Pathways", icon: "🗺", text: `${pathways.length} found. Metabolism first.`, source, buttons: [...buttons, back] };
 }
 
 function show(p, accession) {
