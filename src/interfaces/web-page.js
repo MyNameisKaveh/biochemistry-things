@@ -6,43 +6,47 @@ export default String.raw`<!doctype html>
 <title>Biochemistry Things</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,400&family=Jost:wght@400;500&display=swap">
 <style>
-  :root { --bg: var(--tg-theme-bg-color, #0f1417); --fg: var(--tg-theme-text-color, #e8eef0);
-    --card: var(--tg-theme-secondary-bg-color, #1a2227); --muted: var(--tg-theme-hint-color, #8a9aa2);
-    --accent: var(--tg-theme-button-color, #1f9d8b); --on: var(--tg-theme-button-text-color, #fff);
-    --line: rgba(128,128,128,.22); }
+  :root { --bg: #f3eee4; --card: #fbf8f1; --fg: #1d1a16; --muted: #7b7165; --accent: #a9322a; --on: #fbf8f1;
+    --second: #1f4a3c; --line: rgba(29,26,22,.16);
+    --display: "Bodoni Moda", Didot, "Bodoni 72", Georgia, serif; --text: Jost, Futura, "Century Gothic", system-ui, sans-serif; }
+  :root.dark { --bg: #15120f; --card: #1e1a16; --fg: #f0e9dc; --muted: #a3988a; --accent: #d9574a; --on: #15120f;
+    --second: #86b5a2; --line: rgba(240,233,220,.16); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0 auto; max-width: 640px; padding: 0 14px 40px; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, sans-serif; overflow-wrap: anywhere; }
-  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; }
-  form { flex: 1; min-width: 0; display: flex; gap: 8px; }
-  input { flex: 1; min-width: 0; padding: 11px 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--fg); font-size: 16px; outline: none; }
-  input:focus { border-color: var(--accent); }
-  button { border: 0; border-radius: 99px; padding: 10px 16px; background: var(--accent); color: var(--on); font-size: 14px; cursor: pointer; }
+  body { margin: 0 auto; max-width: 640px; padding: 0 18px 48px; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--text); overflow-wrap: anywhere; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0 8px; display: flex; align-items: flex-end; gap: 12px; border-bottom: 1px solid var(--fg); }
+  form { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 10px; }
+  input { flex: 1; min-width: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; color: var(--fg); font: italic 18px var(--display); outline: none; }
+  button { border: 0; border-radius: 2px; padding: 9px 16px; background: var(--accent); color: var(--on); font: 500 12px var(--text); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
   button:active { opacity: .7; }
-  #back { background: var(--card); color: var(--fg); border: 1px solid var(--line); padding: 10px 14px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-top: 10px; }
-  h1 { font-size: 19px; line-height: 1.3; margin: 0; }
+  #back { background: none; color: var(--accent); font-size: 20px; padding: 6px 2px; }
+  .card { margin-top: 18px; padding-top: 14px; border-top: 3px solid var(--accent); }
+  h1 { font: 600 30px/1.15 var(--display); letter-spacing: -.01em; margin: 0 0 6px; }
   .value { white-space: pre-line; }
-  .label { color: var(--muted); font-size: 12px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .field { background: var(--bg); border-radius: 12px; padding: 8px 10px; }
+  .label { color: var(--second); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; margin-top: 14px; }
+  .field { border-top: 1px solid var(--line); padding: 10px 0; }
   .wide { grid-column: 1 / -1; }
   summary { cursor: pointer; padding: 2px 0; }
-  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .buttons button { flex: 1 1 calc(50% - 4px); border-radius: 14px; background: var(--card); color: var(--fg); border: 1px solid var(--line); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .chips button { background: var(--bg); color: var(--fg); border: 1px solid var(--line); }
-  .source { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--accent); }
-  #viewer { position: relative; height: 300px; border-radius: 18px; overflow: hidden; background: #fff; margin-top: 10px; }
+  .buttons { display: flex; flex-direction: column; margin-top: 16px; border-bottom: 1px solid var(--line); }
+  .buttons:empty { display: none; }
+  .buttons button { display: flex; justify-content: space-between; gap: 12px; text-align: left; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 2px; background: none; color: var(--fg); font: 400 16px var(--text); letter-spacing: 0; text-transform: none; }
+  .buttons button::after { content: "→"; color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chips button, .list button { background: none; color: var(--fg); border: 1px solid var(--line); border-radius: 99px; font: italic 15px var(--display); letter-spacing: 0; text-transform: none; padding: 6px 14px; }
+  .source { display: inline-block; margin-top: 12px; font: italic 14px var(--display); color: var(--accent); }
+  #viewer { position: relative; height: 310px; border-radius: 2px; overflow: hidden; background: #fff; margin-top: 16px; border: 1px solid var(--line); }
   #note { color: #444; padding: 12px; }
-  .list { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
-  .list button { background: var(--bg); color: var(--fg); font-size: 13px; padding: 8px 10px; }
-  .loading { height: 110px; animation: pulse 1s ease-in-out infinite alternate; }
+  details.card { border-top: 1px solid var(--fg); margin-top: 14px; padding-top: 10px; }
+  .list { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
+  .loading { height: 110px; border-top-color: var(--line); animation: pulse 1s ease-in-out infinite alternate; background: var(--card); }
   @keyframes pulse { to { opacity: .4; } }
-  .zoom { overflow: hidden; background: #fff; border-radius: 16px; margin-top: 12px; user-select: none; }
+  .zoom { overflow: hidden; background: #fff; border-radius: 2px; border: 1px solid var(--line); margin-top: 16px; user-select: none; }
   .zoom img { display: block; width: 100%; transform-origin: 0 0; -webkit-user-drag: none; }
   .tools { display: flex; gap: 8px; margin-top: 8px; }
-  .tools button { flex: 1; background: var(--card); color: var(--fg); }
+  .tools button { flex: 1; background: none; color: var(--fg); border: 1px solid var(--line); }
   [hidden] { display: none; }
 </style>
 </head>
@@ -55,7 +59,10 @@ export default String.raw`<!doctype html>
 <script>
   var out = document.getElementById("out"), back = document.getElementById("back");
   var history_ = [], current = 0;
-  if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+  var tg = window.Telegram && Telegram.WebApp;
+  var dark = tg && tg.initData ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.classList.toggle("dark", dark);
+  if (tg) { tg.ready(); tg.expand(); }
 
   function el(tag, text, cls) {
     var e = document.createElement(tag);
@@ -64,7 +71,8 @@ export default String.raw`<!doctype html>
     return e;
   }
   function button(item) {
-    var b = el("button", item.label);
+    // The bot uses emoji; this design does without them.
+    var b = el("button", item.label.replace(/^[^\p{L}\p{N}]+/u, ""));
     b.onclick = function () { load("feature=" + encodeURIComponent(item.feature) + "&data=" + encodeURIComponent(item.data)); };
     return b;
   }
@@ -86,14 +94,14 @@ export default String.raw`<!doctype html>
     if (reply.model) viewer(reply.model);
     else if (reply.image && reply.image.indexOf("https://") === 0) zoomable(reply.image, reply.title);
     var card = el("div", "", "card");
-    if (reply.title) card.append(el("h1", (reply.icon ? reply.icon + " " : "") + reply.title));
+    if (reply.title) card.append(el("h1", reply.title));
     if (reply.text) card.append(el("div", reply.text, "value"));
     var grid = el("div", "", "grid");
     (reply.fields || []).forEach(function (f) {
       var fold = f.style === "fold", value = String(f.value);
       var box = el(fold ? "details" : "div", "", "field");
       if (fold || value.length > 22 || f.style === "block") box.className += " wide";
-      box.append(el(fold ? "summary" : "div", (f.icon ? f.icon + " " : "") + f.label, "label"));
+      box.append(el(fold ? "summary" : "div", f.label, "label"));
       box.append(el("div", value, "value"));
       grid.append(box);
     });
@@ -107,7 +115,7 @@ export default String.raw`<!doctype html>
     if (column) last.classList.add("wide");
     if (grid.childNodes.length) card.append(grid);
     if (reply.source && reply.source.url.indexOf("https://") === 0) {
-      var a = el("a", "🔗 " + reply.source.name, "source");
+      var a = el("a", reply.source.name + " ↗", "source");
       a.href = reply.source.url; a.target = "_blank"; a.rel = "noopener";
       card.append(a);
     }
@@ -182,9 +190,9 @@ export default String.raw`<!doctype html>
     img.onerror = function () { box.remove(); tools.remove(); };
 
     function tool(label, action) { var b = el("button", label); b.type = "button"; b.onclick = action; tools.append(b); }
-    tool("➖", function () { zoomAt(1 / 1.5, box.clientWidth / 2, box.clientHeight / 2); });
-    tool("➕", function () { zoomAt(1.5, box.clientWidth / 2, box.clientHeight / 2); });
-    tool("⛶ Full size", function () {
+    tool("−", function () { zoomAt(1 / 1.5, box.clientWidth / 2, box.clientHeight / 2); });
+    tool("+", function () { zoomAt(1.5, box.clientWidth / 2, box.clientHeight / 2); });
+    tool("Full size", function () {
       if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) Telegram.WebApp.openLink(src);
       else window.open(src, "_blank", "noopener");
     });
