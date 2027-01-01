@@ -16,13 +16,14 @@ import drugs from "./features/drugs/index.js";
 import * as chembl from "./sources/chembl.js";
 import molecule from "./features/molecule/index.js";
 import * as pubchem from "./sources/pubchem.js";
+import * as chebi from "./sources/chebi.js";
 import * as ncbi from "./sources/ncbi.js";
 import * as pdbe from "./sources/pdbe.js";
 import * as uniprot from "./sources/uniprot.js";
 
 export const features = [help, molecule, disease, protein, structure, pathway, drugs, network, gene, sequence, suggest];
 export const services = {
-  sources: { uniprot, ncbi, pdbe, rcsb, reactome, string, opentargets, chembl, pubchem },
+  sources: { uniprot, ncbi, pdbe, rcsb, reactome, string, opentargets, chembl, pubchem, chebi },
   // Buttons that other features add to a card of the given kind.
   links: (kind, record) => features.flatMap((f) => f.links?.[kind]?.(record) ?? []),
 };

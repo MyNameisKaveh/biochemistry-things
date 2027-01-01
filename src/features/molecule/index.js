@@ -50,7 +50,9 @@ export default {
 };
 
 async function pathways(m, back, sources) {
-  const lists = await Promise.all((await sources.pubchem.chebiIds(m.cid)).map((id) => sources.reactome.pathwaysOfChebi(id)));
+  const named = await sources.pubchem.chebiIds(m.cid);
+  const ids = [...new Set((await Promise.all(named.map((id) => sources.chebi.forms(id)))).flat())].slice(0, 10);
+  const lists = await Promise.all(ids.map((id) => sources.reactome.pathwaysOfChebi(id)));
   const found = [...new Map(lists.flat().map((p) => [p.id, p])).values()];
   if (!found.length) {
     return { crumb: "Pathways", text: "No human pathway was found in Reactome for this molecule.", buttons: [back] };

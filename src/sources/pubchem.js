@@ -41,14 +41,10 @@ export async function compound(cid) {
   };
 }
 
-// ChEBI numbers, which other databases use to name the same molecule. Pathway
-// databases often list the charged form, so forms sharing its parent are included.
+// ChEBI numbers, which other databases use to name the same molecule.
 export async function chebiIds(cid) {
   if (!/^\d{1,12}$/.test(String(cid))) return [];
-  const related = await get(`cid/${cid}/cids/JSON?cids_type=same_parent_stereo`).catch(() => null);
-  const cids = [...new Set([Number(cid), ...(related?.IdentifierList?.CID ?? [])])].slice(0, 30);
-  const data = await get(`cid/${cids.join(",")}/synonyms/JSON`);
-  const names = (data?.InformationList?.Information ?? []).flatMap((i) => i.Synonym ?? []);
-  const ids = names.map((n) => /^CHEBI:(\d+)$/i.exec(n)?.[1]).filter(Boolean);
-  return [...new Set(ids)].slice(0, 12);
+  const data = await get(`cid/${cid}/synonyms/JSON`);
+  const names = data?.InformationList?.Information?.[0]?.Synonym ?? [];
+  return names.map((n) => /^CHEBI:(\d+)$/i.exec(n)?.[1]).filter(Boolean).slice(0, 4);
 }
