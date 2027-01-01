@@ -3,8 +3,9 @@ import { createApp } from "../core/app.js";
 import { createWeb } from "../interfaces/web.js";
 import { createTelegram } from "../interfaces/telegram.js";
 import { features, services } from "../registry.js";
+import { cached } from "../cache.js";
 
-const app = createApp(features, services);
+const app = cached(createApp(features, services));
 const web = createWeb(app);
 
 export default {

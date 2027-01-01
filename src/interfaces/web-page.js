@@ -95,11 +95,22 @@ export default String.raw`<!doctype html>
     };
     return b;
   }
+  // Pages already seen in this visit open at once.
+  var seen = new Map();
+  function get(query) {
+    if (seen.has(query)) return Promise.resolve(seen.get(query));
+    return fetch("api?" + query).then(function (r) {
+      return r.json().then(function (reply) {
+        if (r.ok && reply.source) seen.set(query, reply);
+        return reply;
+      });
+    });
+  }
   function load(query, how) {
     how = how || {};
     var ticket = ++current;
     out.replaceChildren(el("div", "", "card loading"), el("div", "", "card loading"));
-    fetch("api?" + query).then(function (r) { return r.json(); }).then(function (reply) {
+    get(query).then(function (reply) {
       if (ticket !== current) return;
       if (!how.isBack) remember(query, reply, how);
       back.hidden = history_.length < 2;

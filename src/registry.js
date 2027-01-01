@@ -27,6 +27,14 @@ import * as uniprot from "./sources/uniprot.js";
 export const features = [help, molecule, disease, protein, structure, pathway, drugs, network, gene, sequence, suggest, daily, motm];
 export const services = {
   sources: { uniprot, ncbi, pdbe, rcsb, reactome, string, opentargets, chembl, pubchem, chebi, pdb101 },
+  // Searches for a word as if it had been typed (used by spelling suggestions).
+  search: async (text) => {
+    for (const f of features) {
+      const reply = f.id === "suggest" ? null : await f.onText?.(text, services);
+      if (reply) return reply;
+    }
+    return null;
+  },
   // Runs an action of another feature, for links that open the bot on a record.
   open: (feature, data) => features.find((f) => f.id === feature)?.onAction?.(data, services) ?? null,
   // Buttons that other features add to a card of the given kind.

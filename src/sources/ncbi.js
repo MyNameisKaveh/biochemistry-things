@@ -18,3 +18,11 @@ export async function getGene(id) {
     url: `https://www.ncbi.nlm.nih.gov/gene/${id}`,
   };
 }
+
+// NCBI's spelling correction for biomedical words, or null.
+export async function spelling(term) {
+  const params = new URLSearchParams({ db: "pubmed", term });
+  const res = await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/espell.fcgi?${params}`);
+  if (!res.ok) throw new Error(`NCBI ${res.status}`);
+  return /<CorrectedQuery>([^<]+)<\/CorrectedQuery>/.exec(await res.text())?.[1] ?? null;
+}

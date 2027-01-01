@@ -48,3 +48,10 @@ export async function chebiIds(cid) {
   const names = data?.InformationList?.Information?.[0]?.Synonym ?? [];
   return names.map((n) => /^CHEBI:(\d+)$/i.exec(n)?.[1]).filter(Boolean).slice(0, 4);
 }
+
+// Compound names close to what was typed.
+export async function complete(term) {
+  const res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/autocomplete/compound/${encodeURIComponent(term)}/json?limit=3`);
+  if (!res.ok) throw new Error(`PubChem ${res.status}`);
+  return (await res.json()).dictionary_terms?.compound ?? [];
+}

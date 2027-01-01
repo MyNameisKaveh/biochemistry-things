@@ -4,21 +4,40 @@ export default {
 
   async onText(text, { sources }) {
     const word = text.trim().toLowerCase();
-    if (!/^[a-z0-9-]{4,20}$/.test(word)) return null;
+    if (!/^[a-z0-9][a-z0-9 -]{2,38}[a-z0-9]$/.test(word)) return null;
 
-    const found = await sources.uniprot.searchAny(spellings(word));
-    if (!found.length) return null;
+    // Each source is optional: one that fails adds no suggestion.
+    const safe = (promise, empty) => promise.catch((err) => (console.error(err), empty));
+    const [proteins, corrected, molecules] = await Promise.all([
+      word.includes(" ") ? [] : safe(sources.uniprot.searchAny(spellings(word)), []),
+      safe(sources.ncbi.spelling(word), null),
+      safe(sources.pubchem.complete(word), []),
+    ]);
+
+    const names = [...new Map([corrected, ...molecules].filter(Boolean).map((n) => [n.toLowerCase(), n])).values()]
+      .filter((n) => n.toLowerCase() !== word && n.length <= 50)
+      .slice(0, 4);
+    const buttons = [
+      ...names.map((n) => ({ label: n, feature: "suggest", data: n })),
+      ...proteins.map((p) => ({
+        label: `${p.gene || p.accession} · ${p.name}`.slice(0, 48),
+        feature: "protein",
+        data: p.accession,
+      })),
+    ];
+    if (!buttons.length) return null;
 
     return {
       title: "Did you mean…?",
       icon: "🤔",
       text: `Nothing matched “${text.trim()}” exactly.`,
-      buttons: found.map((p) => ({
-        label: `${p.gene || p.accession} · ${p.name}`.slice(0, 48),
-        feature: "protein",
-        data: p.accession,
-      })),
+      buttons,
     };
+  },
+
+  // A suggested word was chosen: search for it like typed text.
+  async onAction(word, services) {
+    return (await services.search(word)) ?? { text: `Nothing found for “${word}”.` };
   },
 };
 
