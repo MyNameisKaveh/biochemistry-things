@@ -25,6 +25,7 @@ export default String.raw`<!doctype html>
   .card { margin-top: 18px; padding-top: 14px; border-top: 3px solid var(--accent); }
   h1 { font: 600 30px/1.15 var(--display); letter-spacing: -.01em; margin: 0 0 6px; }
   .value { white-space: pre-line; }
+  .mono { font: 13px/1.7 ui-monospace, monospace; user-select: all; }
   .label { color: var(--second); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; margin-top: 14px; }
   .field { border-top: 1px solid var(--line); padding: 10px 0; }
@@ -100,9 +101,9 @@ export default String.raw`<!doctype html>
     (reply.fields || []).forEach(function (f) {
       var fold = f.style === "fold", value = String(f.value);
       var box = el(fold ? "details" : "div", "", "field");
-      if (fold || value.length > 22 || f.style === "block") box.className += " wide";
+      if (fold || value.length > 22 || f.style === "block" || f.style === "mono") box.className += " wide";
       box.append(el(fold ? "summary" : "div", f.label, "label"));
-      box.append(el("div", value, "value"));
+      box.append(el("div", value, f.style === "mono" ? "value mono" : "value"));
       grid.append(box);
     });
     // A lone short field at the end of a row takes the full width.

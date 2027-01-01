@@ -7,11 +7,12 @@ import pathway from "./features/pathway/index.js";
 import * as rcsb from "./sources/rcsb.js";
 import * as reactome from "./sources/reactome.js";
 import suggest from "./features/suggest/index.js";
+import sequence from "./features/sequence/index.js";
 import * as ncbi from "./sources/ncbi.js";
 import * as pdbe from "./sources/pdbe.js";
 import * as uniprot from "./sources/uniprot.js";
 
-export const features = [help, protein, gene, structure, pathway, suggest];
+export const features = [help, protein, gene, structure, pathway, sequence, suggest];
 export const services = {
   sources: { uniprot, ncbi, pdbe, rcsb, reactome },
   // Buttons that other features add to a card of the given kind.

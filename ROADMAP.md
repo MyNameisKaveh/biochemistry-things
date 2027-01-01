@@ -48,7 +48,7 @@ src/
 - [ ] Mini App design: search, tabs, rotatable 3D structure, light and dark themes
 
 ## Details to keep
-- Protein card later: cofactors, subcellular location, disease links, sequence
+- Protein card: mass, cofactors, subcellular location, disease links, sequence (done)
 - Change-organism button (default stays human)
 - Educational tool, not medical diagnosis
 - Show partial results if one source fails

@@ -89,8 +89,28 @@ export function render(reply) {
   };
   if (reply.buttons?.length) {
     out.reply_markup = {
-      inline_keyboard: reply.buttons.map((b) => [{ text: b.label, callback_data: `${b.feature}:${b.data}` }]),
+      inline_keyboard: rows(reply.buttons),
     };
+  }
+  return out;
+}
+
+// Short buttons share a row, long ones get their own.
+function rows(buttons) {
+  const out = [];
+  let open = null;
+  for (const b of buttons) {
+    const key = { text: b.label, callback_data: `${b.feature}:${b.data}` };
+    if (b.label.length > 20) {
+      out.push([key]);
+      open = null;
+    } else if (open) {
+      open.push(key);
+      open = null;
+    } else {
+      open = [key];
+      out.push(open);
+    }
   }
   return out;
 }
@@ -98,6 +118,7 @@ export function render(reply) {
 function field({ icon, label, value, style }) {
   const head = `${icon ? icon + " " : ""}<b>${esc(label)}</b>`;
   if (style === "code") return `${head}: <code>${esc(value)}</code>`;
+  if (style === "mono") return `${head}\n<pre>${esc(value)}</pre>`;
   if (style === "block") return `${head}\n<blockquote>${esc(value)}</blockquote>`;
   if (style === "fold") return `${head}\n<blockquote expandable>${esc(value)}</blockquote>`;
   return `${head}: ${esc(value)}`;

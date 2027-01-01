@@ -1,5 +1,5 @@
 const BASE = "https://rest.uniprot.org/uniprotkb";
-const FIELDS = "accession,protein_name,gene_primary,organism_name,length,cc_function,ec,cc_catalytic_activity,xref_geneid";
+const FIELDS = "accession,protein_name,gene_primary,organism_name,length,cc_function,ec,cc_catalytic_activity,xref_geneid,mass,cc_cofactor,cc_subcellular_location,cc_disease";
 const HUMAN = "organism_id:9606 AND reviewed:true";
 
 export async function search(input) {
@@ -44,6 +44,14 @@ function normalize(e) {
     ec: (main?.ecNumbers ?? []).map((n) => n.value),
     reactions: comments("CATALYTIC ACTIVITY").map((c) => c.reaction?.name).filter(Boolean),
     function: comments("FUNCTION").flatMap((c) => c.texts ?? []).map((t) => clean(t.value)).join(" "),
+    mass: e.sequence?.molWeight,
+    cofactors: unique(comments("COFACTOR").flatMap((c) => c.cofactors ?? []).map((c) => c.name)),
+    locations: unique(
+      comments("SUBCELLULAR LOCATION").flatMap((c) => c.subcellularLocations ?? []).map((l) => l.location?.value),
+    ),
+    diseases: unique(
+      comments("DISEASE").map((c) => c.disease && `${c.disease.diseaseId} (${c.disease.acronym})`),
+    ),
     geneId: (e.uniProtKBCrossReferences ?? []).find((x) => x.database === "GeneID")?.id,
     url: `https://www.uniprot.org/uniprotkb/${e.primaryAccession}`,
   };
@@ -94,4 +102,18 @@ export async function searchAny(words) {
   const wanted = new Set(safe.map((w) => w.toLowerCase()));
   const exact = (p) => (wanted.has((p.gene ?? "").toLowerCase()) || wanted.has(p.name.toLowerCase()) ? 0 : 1);
   return found.sort((a, b) => exact(a) - exact(b));
+}
+
+function unique(values) {
+  return [...new Set(values.filter(Boolean))];
+}
+
+// The amino acid sequence is fetched only when asked for.
+export async function sequence(accession) {
+  if (!/^[A-Z0-9]{6,10}$/.test(accession)) return null;
+  const res = await fetch(`${BASE}/${accession}.json?fields=sequence,gene_primary`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`UniProt ${res.status}`);
+  const e = await res.json();
+  return { gene: e.genes?.[0]?.geneName?.value, value: e.sequence?.value ?? "", mass: e.sequence?.molWeight };
 }
