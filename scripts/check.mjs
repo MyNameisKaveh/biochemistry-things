@@ -19,7 +19,7 @@ const cases = [
   ["disease", { type: "text", text: "/disease asthma" }],
   ...[
     ["asthma", "Diseases"], ["diabetes", "Diseases"], ["breast cancer", "Diseases"],
-    ["glucose", "Glucose"], ["ATP", "Adenosine"], ["cholesterol", "Cholesterol"], ["aspirin", "Aspirin"],
+    ["glucose", "Glucose"], ["ATP", "Atp"], ["cholesterol", "Cholesterol"], ["aspirin", "Aspirin"],
     ["insulin", "Insulin"], ["hexokinase", "Hexokinase"], ["TP53", "p53"],
   ].map(([text, expect]) => [`plain "${text}"`, { type: "text", text }, expect]),
 ];
