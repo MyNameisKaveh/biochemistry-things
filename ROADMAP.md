@@ -46,7 +46,7 @@ src/
 - Same core usable by Telegram, web and phone app
 - Structure groups: alone vs with other molecules (done)
 - Light, user-friendly web design: first pass done (sticky search, compact fields, examples); adjust from feedback
-- Design direction: Italian designer style (ivory, deep red and green, Bodoni and Jost, thin rules)
+- Design direction: Italian designer style (ivory, deep red and green, Lora and Jost, thin rules)
 - Inline mode (done; enable with /setinline in BotFather)
 - Typo suggestions: swapped or extra letters (done); missing or wrong letters still to add
 - Protein partners network (STRING, done)

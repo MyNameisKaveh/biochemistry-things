@@ -6,7 +6,7 @@ export function createWeb(app) {
     const url = new URL(request.url);
     if (request.method !== "GET") return null;
     if (url.pathname === "/app") {
-      return new Response(page, { headers: { "content-type": "text/html; charset=utf-8" } });
+      return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
     }
     if (url.pathname !== "/api") return null;
 
