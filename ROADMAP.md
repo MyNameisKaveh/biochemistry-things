@@ -53,5 +53,5 @@ src/
 - Educational tool, not medical diagnosis
 - Show partial results if one source fails
 - Same core usable by Telegram, web and phone app
-- Structure groups: alone vs with other molecules (from PDB entry contents)
+- Structure groups: alone vs with other molecules (done)
 - Later: make the web app nicer and user friendly while keeping it light
