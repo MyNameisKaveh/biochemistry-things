@@ -16,7 +16,10 @@ export default String.raw`<!doctype html>
     --second: #86b5a2; --line: rgba(240,233,220,.16); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0 auto; max-width: 640px; padding: 0 18px 48px; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--text); overflow-wrap: anywhere; }
-  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0 8px; display: flex; align-items: flex-end; gap: 12px; border-bottom: 1px solid var(--fg); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0 8px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 12px; border-bottom: 1px solid var(--fg); }
+  #trail { flex-basis: 100%; display: flex; align-items: center; gap: 7px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-top: 4px; color: var(--muted); }
+  #trail button { background: none; color: var(--accent); padding: 4px 0; font: italic 15px var(--display); letter-spacing: 0; text-transform: none; max-width: 180px; overflow: hidden; text-overflow: ellipsis; flex: none; }
+  #trail button[aria-current] { color: var(--fg); }
   form { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 10px; }
   input { flex: 1; min-width: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; color: var(--fg); font: italic 18px var(--display); outline: none; }
   button { border: 0; border-radius: 2px; padding: 9px 16px; background: var(--accent); color: var(--on); font: 500 12px var(--text); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
@@ -55,11 +58,13 @@ export default String.raw`<!doctype html>
 <header>
 <button id="back" type="button" aria-label="Back" hidden>←</button>
 <form id="search"><input id="q" type="search" placeholder="Gene or protein, e.g. TP53" autocomplete="off"><button>Search</button></form>
+<nav id="trail" aria-label="Path" hidden></nav>
 </header>
 <main id="out"></main>
 <script>
   var out = document.getElementById("out"), back = document.getElementById("back");
   var history_ = [], current = 0;
+  var input = document.getElementById("q"), trail = document.getElementById("trail");
   var tg = window.Telegram && Telegram.WebApp;
   var dark = tg && tg.initData ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.classList.toggle("dark", dark);
@@ -74,22 +79,62 @@ export default String.raw`<!doctype html>
   function button(item) {
     // The bot uses emoji; this design does without them.
     var b = el("button", item.label.replace(/^[^\p{L}\p{N}]+/u, ""));
-    b.onclick = function () { load("feature=" + encodeURIComponent(item.feature) + "&data=" + encodeURIComponent(item.data)); };
+    b.onclick = function () {
+      // A "back" button returns to its place in the path instead of adding a step.
+      var isReturn = item.label.indexOf("\u2B05") === 0;
+      load("feature=" + encodeURIComponent(item.feature) + "&data=" + encodeURIComponent(item.data), { isReturn: isReturn });
+    };
     return b;
   }
-  function load(query, isBack) {
+  function load(query, how) {
+    how = how || {};
     var ticket = ++current;
     out.replaceChildren(el("div", "", "card loading"), el("div", "", "card loading"));
     fetch("api?" + query).then(function (r) { return r.json(); }).then(function (reply) {
       if (ticket !== current) return;
-      if (!isBack) history_.push(query);
+      if (!how.isBack) remember(query, reply, how);
       back.hidden = history_.length < 2;
+      showTrail();
       render(reply);
     }).catch(function () {
       if (ticket === current) out.replaceChildren(el("div", "Could not load. Please try again.", "card"));
     });
   }
-  function current_query_has_value() { return history_[history_.length - 1] !== "q="; }
+  function current_query_has_value() { return history_[history_.length - 1].query !== "q="; }
+  // The path: one step per page, such as Home, Asthma, FGFR1, Structure.
+  function remember(query, reply, how) {
+    var label = query === "q=" ? "Home" : reply.crumb || reply.title || how.typed || "Result";
+    var step = { query: query, label: label, typed: how.typed || "" };
+    // A new search starts a new path.
+    if (how.typed) history_ = history_.slice(0, 1).filter(function (s) { return s.query === "q="; });
+    if (how.isReturn) {
+      for (var i = history_.length - 1; i >= 0; i--) {
+        if (history_[i].label === label) { history_.length = i; break; }
+      }
+    }
+    // Another page of the same thing replaces the step.
+    var last = history_[history_.length - 1];
+    if (last && last.label === label) history_.pop();
+    history_.push(step);
+  }
+  function showTrail() {
+    input.value = history_[history_.length - 1].typed;
+    trail.hidden = history_.length < 2;
+    trail.replaceChildren();
+    history_.forEach(function (step, i) {
+      if (i) trail.append(el("span", "\u203A"));
+      var b = el("button", step.label);
+      b.type = "button";
+      if (i === history_.length - 1) b.setAttribute("aria-current", "page");
+      else b.onclick = function () { goTo(i); };
+      trail.append(b);
+    });
+    trail.scrollLeft = trail.scrollWidth;
+  }
+  function goTo(i) {
+    history_.length = i + 1;
+    load(history_[i].query, { isBack: true });
+  }
   function render(reply) {
     out.replaceChildren();
     if (reply.model) viewer(reply.model);
@@ -124,7 +169,7 @@ export default String.raw`<!doctype html>
       var chips = el("div", "", "chips");
       ["insulin", "TP53", "HK1", "BRCA1", "/disease asthma"].forEach(function (name) {
         var c = el("button", name);
-        c.onclick = function () { document.getElementById("q").value = name; load("q=" + encodeURIComponent(name)); };
+        c.onclick = function () { load("q=" + encodeURIComponent(name), { typed: name }); };
         chips.append(c);
       });
       card.append(chips);
@@ -220,9 +265,9 @@ export default String.raw`<!doctype html>
   document.getElementById("search").onsubmit = function (e) {
     e.preventDefault();
     var q = document.getElementById("q").value.trim();
-    if (q) { document.getElementById("q").blur(); load("q=" + encodeURIComponent(q)); }
+    if (q) { document.getElementById("q").blur(); load("q=" + encodeURIComponent(q), { typed: q }); }
   };
-  back.onclick = function () { history_.pop(); load(history_[history_.length - 1], true); };
+  back.onclick = function () { goTo(history_.length - 2); };
   load("q=");
 </script>
 </body>

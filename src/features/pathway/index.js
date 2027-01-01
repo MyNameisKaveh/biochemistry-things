@@ -29,7 +29,7 @@ function list(pathways, accession, page) {
   if (start + PAGE < pathways.length) {
     buttons.push({ label: "➡️ More pathways", feature: "pathway", data: `${accession}.${page + 1}` });
   }
-  return { title: "Pathways", icon: "🗺", text: `${pathways.length} found. Choose one.`, buttons: [...buttons, back] };
+  return { title: "Pathways", crumb: "Pathways", icon: "🗺", text: `${pathways.length} found. Choose one.`, buttons: [...buttons, back] };
 }
 
 function show(p, accession) {

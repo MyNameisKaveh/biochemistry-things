@@ -23,6 +23,7 @@ export default {
 
     return {
       title: g.symbol,
+      crumb: "Gene",
       icon: "🧬",
       fields,
       source: { name: `NCBI Gene ${g.id}`, url: g.url },

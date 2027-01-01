@@ -19,15 +19,6 @@ src/
   registry.js
 ```
 
-## Setup
-- [x] Create bot in BotFather
-- [x] Create GitHub repository
-- [ ] Cloudflare API token and Account ID
-- [ ] GitHub Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, TELEGRAM_BOT_TOKEN, WEBHOOK_SECRET
-- [ ] Add code files
-- [ ] Auto deploy with GitHub Actions and connect the webhook
-- [ ] Test
-
 ## Build order
 1. Protein and enzyme (UniProt)
 2. Gene (NCBI Gene): button on protein cards (done)
@@ -62,3 +53,4 @@ src/
 - Disease to genes (Open Targets, done)
 - Later: drugs (ChEMBL), tissue expression (Human Protein Atlas), compare two proteins, random or daily protein
 - Layout and structure to be discussed
+- Breadcrumb path in the Mini App (done). A feature may set `crumb` on a reply to name its step.

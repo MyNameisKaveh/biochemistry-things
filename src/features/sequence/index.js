@@ -15,6 +15,7 @@ export default {
     const cut = s.value.length > LIMIT;
     return {
       title: `${s.gene ?? accession} sequence`,
+      crumb: "Sequence",
       icon: "🔤",
       text: cut ? `First ${LIMIT} of ${s.value.length} amino acids. Full sequence in the FASTA link.` : undefined,
       fields: [{ label: `${s.value.length} amino acids`, value: shown, style: "mono" }],

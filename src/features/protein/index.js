@@ -32,6 +32,7 @@ function card(p, others, links) {
 
   return {
     title: p.name,
+    crumb: p.gene || p.accession,
     icon: p.ec.length ? "⚙️" : "🔬",
     fields,
     source: { name: `UniProt ${p.accession}`, url: p.url },

@@ -32,6 +32,7 @@ export default {
 
     return {
       title: `PDB ${s.id}`,
+        crumb: "Structure",
       icon: "🧊",
       text: title.slice(0, 300),
       // Extra hints for interfaces that can show them; Telegram ignores these.

@@ -15,6 +15,7 @@ export default {
 
     return {
       title: `${gene} partners`,
+      crumb: "Partners",
       icon: "🕸",
       image: sources.string.networkImage(gene),
       fields: [
